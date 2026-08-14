@@ -1,0 +1,147 @@
+/* Luxury Seat Map Styles */
+.seat-selection-wrapper {
+    background: #0a2540;
+    padding: 50px 20px;
+    border-radius: 30px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+    color: #fff;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    margin-top: 30px;
+}
+
+.plane-container {
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 40px;
+    border-radius: 100px 100px 50px 50px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(5px);
+}
+
+.seat-grid-visual {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 15px;
+    margin-top: 30px;
+    padding: 0 40px;
+}
+
+/* Spacer for aisle */
+.seat-grid-visual div:nth-child(6n+3) {
+    margin-right: 40px;
+}
+
+.visual-seat {
+    width: 100%;
+    aspect-ratio: 1;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.5);
+    position: relative;
+}
+
+.visual-seat:hover {
+    background: rgba(40, 167, 69, 0.2);
+    border-color: #28a745;
+    transform: scale(1.1);
+    color: #fff;
+}
+
+.visual-seat.selected {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    border-color: #fff;
+    color: #fff;
+    box-shadow: 0 0 20px rgba(40, 167, 69, 0.5);
+}
+
+.visual-seat.occupied {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: transparent;
+    cursor: not-allowed;
+    opacity: 0.3;
+}
+
+.visual-seat.premium {
+    border-color: #ffe066;
+    background: rgba(255, 224, 102, 0.1);
+}
+
+.visual-seat.premium::after {
+    content: '★';
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    color: #ffe066;
+    font-size: 0.7rem;
+}
+
+.cabin-label {
+    margin: 30px 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.cabin-label::before, .cabin-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.seat-legend-luxury {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 40px;
+}
+
+.legend-luxury-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.legend-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+}
+
+.plane-nose {
+    width: 150px;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 100px 100px 0 0;
+    margin: 0 auto;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.plane-nose::after {
+    content: '✈ Cockpit';
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.3);
+}

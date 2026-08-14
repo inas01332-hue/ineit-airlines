@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ineit Airlines | Flight Reservation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="seat-map.css?v=2">
+  <style>
+    :root {
+      --dark: #0a2463;            /* Deep Forest Green */
+      --primary: #007bff;         /* Emerald Green Brand */
+      --primary-light: #3da5ff;   /* Warm Mint Green */
+      --gold: #f5c400;            /* Gold Accent */
+      --bg-light: #ffffff;        /* Pure Clean White */
+      --bg-dark: #0b1a3e;         /* Deep Spruce Green Dark Mode */
+      --text: #1a2a4a;            /* Rich Spruce Green Text */
+      --gray: #a8b8d8;            /* Soft Sage Gray */
+      --accent: #f5c400;          /* Classic Gold */
+      --navbar-bg: rgba(10, 36, 99, 0.95); /* Deep Forest Green Backdrop */
+      --blue: #007bff;            /* Primary blue accent */
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: var(--bg-light); min-height: 100vh; color: var(--text); }
+    .reservation-section { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+    .progress-bar { display: flex; justify-content: space-between; margin-bottom: 40px; position: relative; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 20px 50px rgba(7,21,51,0.03); }
+    .progress-bar::before { content: ''; position: absolute; top: 45px; left: 60px; right: 60px; height: 4px; background: #a8b8d8; z-index: 1; }
+    .progress-step { position: relative; z-index: 2; text-align: center; flex: 1; }
+    .step-number { width: 50px; height: 50px; background: white; border: 3px solid #a8b8d8; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-weight: 700; font-size: 1.2rem; color: var(--gray); transition: all 0.3s ease; }
+    .progress-step.active .step-number { background: var(--primary); border-color: var(--primary); color: white; }
+    .progress-step.completed .step-number { background: var(--gold); border-color: var(--gold); color: white; }
+    .step-label { font-weight: 500; color: var(--gray); font-size: 0.9rem; }
+    .progress-step.active .step-label { color: var(--primary); font-weight: 600; }
+    .reservation-card { background: white; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.08); overflow: hidden; animation: slideIn 0.5s ease; border: 1px solid rgba(0,0,0,0.05); }
+    @keyframes slideIn { from { opacity:0; transform:translateY(20px);} to { opacity:1; transform:translateY(0);} }
+    .card-header { background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%); padding:30px; color:white; text-align:center; }
+    .card-header h2 { font-size:2.5rem; margin-bottom:10px; }
+    .card-header p { opacity:0.9; font-size:1.1rem; }
+    .form-container { padding:40px; }
+    .form-row { display:flex; gap:20px; margin-bottom:20px; flex-wrap:wrap; }
+    .form-group { flex:1; min-width:250px; }
+    .form-group label { display:block; margin-bottom:8px; color:var(--dark); font-weight:600; }
+    .form-group label i { color:var(--gold); margin-right:8px; }
+    .form-control { width:100%; padding:12px 15px; border:2px solid #a8b8d8; border-radius:10px; font-size:1rem; font-family:'Poppins',sans-serif; transition:all 0.3s ease; background:white; }
+    .form-control:focus { border-color:var(--primary); outline:none; box-shadow:0 0 0 4px rgba(0,123,255,0.15); }
+    select.form-control { cursor:pointer; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233d2314' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 15px center; }
+    .flight-results { margin-top:30px; }
+    .flight-card { background:white; border:2px solid #a8b8d8; border-radius:15px; padding:20px; margin-bottom:15px; cursor:pointer; transition:all 0.3s ease; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+    .flight-card:hover { border-color:var(--primary); transform:translateX(5px); box-shadow:0 5px 15px rgba(0,123,255,0.15); }
+    .flight-card.selected { border-color:var(--primary); background:#f0fff4; }
+    .flight-info { display:flex; align-items:center; gap:30px; flex-wrap:wrap; }
+    .flight-time { text-align:center; }
+    .flight-time .time { font-size:1.3rem; font-weight:700; color:#0a2540; }
+    .flight-time .airport { color:#666; font-size:0.9rem; }
+    .flight-duration { display:flex; flex-direction:column; align-items:center; }
+    .duration-line { width:120px; height:2px; background:#ddd; position:relative; }
+    .duration-line::before,.duration-line::after { content:''; position:absolute; width:8px; height:8px; background:#ffe066; border-radius:50%; top:-3px; }
+    .duration-line::before { left:0; }
+    .duration-line::after { right:0; }
+    .duration-text { margin-top:5px; color:#666; font-size:0.9rem; }
+    .flight-price { font-size:1.8rem; font-weight:700; color:var(--primary); }
+    .flight-availability { color:#666; font-size:0.9rem; }
+    .flight-availability i { color:var(--primary); margin-right:5px; }
+    .seat-selection { margin-top:30px; }
+    .seat-map { background:#f8f9fa; padding:30px; border-radius:15px; display:inline-block; }
+    .seat-row { display:flex; gap:10px; margin-bottom:10px; justify-content:center; }
+    .seat { width:45px; height:45px; border:2px solid #ddd; border-radius:10px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-weight:600; transition:all 0.2s ease; background:white; }
+    .seat.available:hover { border-color:var(--primary); background:var(--bg-light); transform:scale(1.1); }
+    .seat.selected { background:linear-gradient(135deg, var(--primary), var(--primary-light)); color:white; border-color:var(--primary); }
+    .seat.booked { background:#a8b8d8; color:var(--gray); cursor:not-allowed; }
+    .seat.emergency { border-color:var(--gold); }
+    .seat-legend { display:flex; justify-content:center; gap:30px; margin-top:20px; flex-wrap:wrap; }
+    .legend-item { display:flex; align-items:center; gap:8px; }
+    .legend-color { width:20px; height:20px; border-radius:5px; }
+    .passenger-details { background:#fbfbf9; padding:20px; border-radius:15px; margin-bottom:20px; border-left:4px solid var(--primary); border-right:1px solid rgba(140,98,57,0.05); border-top:1px solid rgba(140,98,57,0.05); border-bottom:1px solid rgba(140,98,57,0.05); }
+    .passenger-header { display:flex; align-items:center; gap:15px; margin-bottom:20px; }
+    .passenger-number { width:40px; height:40px; background:var(--dark); color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; }
+    .price-summary { background:linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%); padding:25px; border-radius:15px; color:white; margin-top:30px; }
+    .price-row { display:flex; justify-content:space-between; margin-bottom:15px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.2); }
+    .price-total { display:flex; justify-content:space-between; font-size:1.5rem; font-weight:700; margin-top:15px; padding-top:15px; border-top:2px solid var(--gold); }
+    .btn { padding:12px 30px; border:none; border-radius:50px; font-size:1rem; font-weight:600; cursor:pointer; transition:all 0.3s ease; font-family:'Poppins',sans-serif; }
+    .btn-primary { background:linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color:white; }
+    .btn-primary:hover { transform:translateY(-3px); box-shadow:0 10px 20px rgba(0,123,255,0.35); background:linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%); }
+    .btn-success { background:linear-gradient(135deg, var(--primary), var(--primary-light)); color:white; }
+    .btn-success:hover { transform:translateY(-3px); box-shadow:0 10px 20px rgba(40,167,69,0.3); }
+    .btn-outline { background:transparent; border:2px solid var(--primary); color:var(--primary); }
+    .btn-outline:hover { background:var(--primary); color:white; }
+    .button-group { display:flex; gap:15px; justify-content:flex-end; margin-top:30px; flex-wrap:wrap; }
+    .success-page { text-align:center; padding:60px 40px; }
+    .success-icon { font-size:80px; color:var(--primary); margin-bottom:20px; animation:scaleIn 0.5s ease; }
+    @keyframes scaleIn { from { transform:scale(0); } to { transform:scale(1); } }
+    .booking-reference { background:#f8f9fa; padding:20px; border-radius:15px; margin:30px 0; font-size:2rem; font-weight:700; color:#0a2540; letter-spacing:2px; border:2px solid #ffe066; }
+    .booking-details { background:white; border:2px solid #e1e1e1; border-radius:15px; padding:30px; margin:30px 0; text-align:left; }
+    .detail-row { display:flex; justify-content:space-between; padding:15px 0; border-bottom:1px solid #e1e1e1; }
+    .detail-label { font-weight:600; color:#666; }
+    .detail-value { color:#0a2540; font-weight:500; }
+    .footer { text-align:center; padding:30px; background:var(--dark); color:var(--gray); margin-top:40px; font-size:14px; letter-spacing:0.5px; }
+    @media (max-width:768px) {
+      .navbar { flex-direction:column; gap:1rem; }
+      .nav-links { flex-wrap:wrap; justify-content:center; gap:0.5rem; }
+      .form-row { flex-direction:column; }
+      .flight-info { flex-direction:column; gap:15px; }
+      .progress-bar { flex-direction:column; gap:20px; }
+      .progress-bar::before { display:none; }
+      .button-group { justify-content:center; }
+    }
+    @media (max-width:480px) {
+      .card-header h2 { font-size:1.8rem; }
+      .step-label { font-size:0.8rem; }
+    }
+    .payment-methods { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:15px; margin:25px 0; }
+    .payment-method-card { background:#fff; border:2px solid #a8b8d8; border-radius:16px; padding:22px 18px; cursor:pointer; transition:all 0.3s ease; text-align:center; position:relative; }
+    .payment-method-card:hover { border-color:var(--primary); transform:translateY(-3px); box-shadow:0 8px 25px rgba(140,98,57,0.12); }
+    .payment-method-card.selected { border-color:var(--gold); background:linear-gradient(135deg, rgba(217,160,91,0.05), rgba(140,98,57,0.05)); box-shadow:0 8px 25px rgba(217,160,91,0.2); }
+    .payment-method-card.selected::after { content:'\f058'; font-family:'Font Awesome 6 Free'; font-weight:900; position:absolute; top:10px; right:12px; color:var(--gold); font-size:1.2rem; }
+    .payment-method-card .pm-icon { font-size:2.5rem; margin-bottom:10px; display:block; }
+    .payment-method-card .pm-name { font-weight:700; color:var(--dark); font-size:0.95rem; }
+    .payment-method-card .pm-desc { font-size:0.78rem; color:var(--gray); margin-top:4px; }
+    .payment-form-area { background:#fbfaf7; border:2px solid #a8b8d8; border-radius:16px; padding:30px; margin-top:20px; display:none; animation:slideIn 0.4s ease; }
+    .payment-form-area.visible { display:block; }
+    .payment-form-area h4 { color:var(--dark); margin-bottom:20px; font-size:1.1rem; display:flex; align-items:center; gap:10px; }
+    .payment-form-area h4 i { color:var(--gold); }
+    .payment-input-row { display:flex; gap:15px; margin-bottom:15px; flex-wrap:wrap; }
+    .payment-input-row .form-group { flex:1; min-width:200px; }
+    .payment-error { color:#dc3545; font-size:0.82rem; margin-top:4px; display:none; }
+    .class-price-badge { display:inline-block; background:linear-gradient(135deg, var(--gold), var(--primary)); color:#fff; padding:3px 12px; border-radius:50px; font-size:0.75rem; font-weight:700; margin-left:8px; vertical-align:middle; }
+    .chat-container { position: fixed; bottom: 90px; right: 20px; z-index: 10000; font-family: 'Poppins', sans-serif; }
+    .chat-toggle { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; border: none; cursor: pointer; box-shadow: 0 6px 20px rgba(0,123,255,0.4); font-size: 1.5rem; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; }
+    .chat-toggle:hover { transform: scale(1.1); box-shadow: 0 8px 25px rgba(0,123,255,0.5); }
+    .chat-toggle .badge { position: absolute; top: -2px; right: -2px; width: 16px; height: 16px; background: var(--gold); border-radius: 50%; border: 2px solid white; }
+    .chat-box { width: 380px; height: 520px; background: white; border-radius: 20px; display: none; flex-direction: column; box-shadow: 0 15px 50px rgba(0,0,0,0.2); overflow: hidden; animation: slideIn 0.3s ease; }
+    .chat-box.open { display: flex; }
+    .chat-header { background: linear-gradient(135deg, var(--dark), var(--primary)); color: white; padding: 18px 20px; display: flex; align-items: center; gap: 12px; }
+    .chat-header .chat-avatar { width: 40px; height: 40px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .chat-header .chat-info h4 { margin: 0; font-size: 1rem; font-weight: 600; }
+    .chat-header .chat-info span { font-size: 0.75rem; opacity: 0.8; }
+    .chat-header .chat-close { margin-left: auto; background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; opacity: 0.7; transition: opacity 0.2s; }
+    .chat-header .chat-close:hover { opacity: 1; }
+    .chat-content { flex: 1; padding: 15px; overflow-y: auto; background: #f8f9fb; }
+    .chat-message { margin-bottom: 12px; display: flex; }
+    .chat-message.user { justify-content: flex-end; }
+    .chat-message.bot { justify-content: flex-start; }
+    .chat-bubble { max-width: 80%; padding: 10px 15px; border-radius: 16px; font-size: 0.88rem; line-height: 1.5; word-wrap: break-word; }
+    .chat-message.user .chat-bubble { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; border-bottom-right-radius: 4px; }
+    .chat-message.bot .chat-bubble { background: white; color: var(--text); border: 1px solid #e8ecf2; border-bottom-left-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    .chat-quick-replies { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chat-quick-btn { background: white; border: 1.5px solid var(--primary); color: var(--primary); padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; cursor: pointer; transition: all 0.2s; font-family: 'Poppins', sans-serif; }
+    .chat-quick-btn:hover { background: var(--primary); color: white; }
+    .chat-input-area { display: flex; border-top: 1px solid #e8ecf2; padding: 10px; gap: 8px; background: white; }
+    .chat-input-area input { flex: 1; border: 2px solid #e8ecf2; border-radius: 25px; padding: 10px 16px; font-size: 0.88rem; font-family: 'Poppins', sans-serif; outline: none; transition: border-color 0.2s; }
+    .chat-input-area input:focus { border-color: var(--primary); }
+    .chat-input-area button { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; border: none; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .chat-input-area button:hover { transform: scale(1.05); }
+    .typing-indicator { display: flex; gap: 4px; padding: 8px 0; }
+    .typing-indicator span { width: 8px; height: 8px; background: var(--gray); border-radius: 50%; animation: bounce 1.4s infinite; }
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+</style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="logo">
+      <svg style="width:60px;height:60px;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.15));" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M15 75 Q45 85 85 40 Q55 40 15 75" fill="#ffffff" />
+        <path d="M10 70 Q40 80 80 35 Q50 35 10 70" fill="#e8f0fe" opacity="0.6" />
+        <path d="M25 55 L90 25 L65 60 L55 50 Z" fill="#e8f0fe" />
+        <path d="M60 12 L63 20 L71 20 L65 25 L67 33 L60 28 L53 33 L55 25 L49 20 Z" fill="#ffffff" />
+      </svg>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1;">
+        <span style="font-size:28px;font-weight:800;color:#ffffff;letter-spacing:2px;"><span class="notranslate">INEIT</span></span>
+        <span style="font-size:11px;font-weight:400;color:#e8f0fe;letter-spacing:4px;margin-top:2px;">AIRLINES</span>
+      </div>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.php">Home</a></li>
+      <li><a href="explore.php">Explore</a></li>
+      <li><a href="reservation.html" class="active">Reservation</a></li>
+      <li class="dropdown"><a href="#">Services &#9662;</a>
+        <div class="dropdown-content">
+          <a href="status.php">Flight Status</a>
+          <a href="baggage.html">Baggage</a>
+          <a href="flight-map.php">Flight Map</a>
+          <a href="reccomendation.html">Hotel Recommendation</a>
+        </div>
+      </li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="passenger_login.php" class="admin-button active" style="margin-right:5px;">Passenger Login</a></li>
+      <li><a href="admin_login.php" class="admin-button">Admin Login</a></li>
+    </ul>
+  </nav>
+
+  <!-- Reservation Section -->
+  <section class="reservation-section">
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-step active" id="step1"><div class="step-number">1</div><div class="step-label">Search Flights</div></div>
+      <div class="progress-step" id="step2"><div class="step-number">2</div><div class="step-label">Select Flight</div></div>
+      <div class="progress-step" id="step3"><div class="step-number">3</div><div class="step-label">Passengers</div></div>
+      <div class="progress-step" id="step4"><div class="step-number">4</div><div class="step-label">Seats</div></div>
+      <div class="progress-step" id="step5"><div class="step-number">5</div><div class="step-label">Payment</div></div>
+      <div class="progress-step" id="step6"><div class="step-number">6</div><div class="step-label">Confirm</div></div>
+    </div>
+
+    <div class="reservation-card">
+      <div class="card-header">
+        <h2>Reserve Your Flight</h2>
+        <p>Complete your booking in a few easy steps.</p>
+      </div>
+      <div class="form-container">
+        <!-- STEP 1: Flight Search -->
+        <div id="step1-content">
+          <div class="form-row">
+            <div class="form-group"><label><i class="fas fa-plane-departure"></i>From</label><input list="city-options" class="form-control" id="fromCity" placeholder="Select departure city"></div>
+            <div class="form-group"><label><i class="fas fa-plane-arrival"></i>To</label><input list="city-options" class="form-control" id="toCity" placeholder="Select destination city"></div>
+            <datalist id="city-options"></datalist>
+            <div class="form-group"><label><i class="fas fa-calendar-alt"></i>Depart</label><input type="date" class="form-control" id="departDate"></div>
+            <div class="form-group"><label><i class="fas fa-calendar-alt"></i>Return</label><input type="date" class="form-control" id="returnDate"></div>
+            <div class="form-group"><label><i class="fas fa-users"></i>Passengers</label><input type="number" class="form-control" id="passengerCount" min="1" max="9" value="1"></div>
+          </div>
+          <div class="button-group"><button class="btn btn-primary" onclick="searchFlights()">Search Flights</button></div>
+        </div>
+        <!-- STEP 2: Flight Results -->
+        <div id="step2-content" style="display:none;">
+          <div id="flightResults" class="flight-results"></div>
+          <div class="button-group">
+            <button class="btn btn-outline" onclick="goToStep(1)"><i class="fas fa-arrow-left"></i> Back</button>
+            <button class="btn btn-primary" id="selectFlightBtn" onclick="selectFlight()" disabled>Select Flight</button>
+          </div>
+        </div>
+        <!-- STEP 3: Passenger Details -->
+        <div id="step3-content" style="display:none;">
+          <div id="passengerForms"></div>
+          <div class="button-group">
+            <button class="btn btn-outline" onclick="goToStep(2)"><i class="fas fa-arrow-left"></i> Back</button>
+            <button class="btn btn-primary" onclick="savePassengers()">Continue</button>
+          </div>
+        </div>
+        <!-- STEP 4: Seat Selection -->
+        <div id="step4-content" style="display:none;">
+          <div class="form-group" style="margin-bottom:20px;">
+            <label><i class="fas fa-chair"></i>Travel Class</label>
+            <select class="form-control" id="travelClass">
+              <option value="economy" selected>Economy</option>
+              <option value="premium">Premium Economy</option>
+              <option value="business">Business</option>
+              <option value="first">First Class</option>
+            </select>
+          </div>
+          <div class="seat-selection">
+            <div id="first-class-seats" class="seat-map"></div>
+            <div id="business-class-seats" class="seat-map"></div>
+            <div id="economy-class-seats" class="seat-map"></div>
+          </div>
+          <div class="button-group">
+            <button class="btn btn-outline" onclick="goToStep(3)"><i class="fas fa-arrow-left"></i> Back</button>
+            <button class="btn btn-success" id="confirmSeatsBtn" onclick="confirmSeats()" disabled>Confirm Seats</button>
+          </div>
+        </div>
+        <!-- STEP 5: Payment -->
+        <div id="step5-content" style="display:none;">
+          <div class="price-summary" id="priceSummary"></div>
+          <h4 style="margin-top:30px; color:var(--dark); font-size:1.1rem;"><i class="fas fa-wallet" style="color:var(--gold);margin-right:8px;"></i>Choose Payment Method</h4>
+          <div class="payment-methods">
+            <div class="payment-method-card" onclick="selectPaymentMethod('telebirr')" id="pm-telebirr"><span class="pm-icon">📱</span><div class="pm-name">Telebirr</div><div class="pm-desc">Pay with your phone</div></div>
+            <div class="payment-method-card" onclick="selectPaymentMethod('cbe')" id="pm-cbe"><span class="pm-icon">🏦</span><div class="pm-name">CBE (Commercial Bank)</div><div class="pm-desc">Bank transfer</div></div>
+            <div class="payment-method-card" onclick="selectPaymentMethod('awash')" id="pm-awash"><span class="pm-icon">🏛️</span><div class="pm-name">Awash Bank</div><div class="pm-desc">Bank transfer</div></div>
+            <div class="payment-method-card" onclick="selectPaymentMethod('abyssinia')" id="pm-abyssinia"><span class="pm-icon">💳</span><div class="pm-name">Bank of Abyssinia</div><div class="pm-desc">Bank transfer</div></div>
+            <div class="payment-method-card" onclick="selectPaymentMethod('cbebirr')" id="pm-cbebirr"><span class="pm-icon">📲</span><div class="pm-name">CBE Birr</div><div class="pm-desc">Mobile banking</div></div>
+            <div class="payment-method-card" onclick="selectPaymentMethod('visa')" id="pm-visa"><span class="pm-icon">💳</span><div class="pm-name">Visa / Mastercard</div><div class="pm-desc">International card</div></div>
+          </div>
+          <!-- Payment Forms -->
+          <div class="payment-form-area" id="pf-telebirr"><h4><i class="fas fa-mobile-alt"></i> Telebirr Payment</h4><div class="payment-input-row"><div class="form-group"><label><i class="fas fa-phone" style="color:var(--gold);margin-right:6px;"></i> Phone Number</label><input type="tel" class="form-control" id="telebirr-phone" placeholder="09XXXXXXXX" maxlength="10"><div class="payment-error" id="telebirr-error">Please enter a valid 10-digit phone number starting with 09</div></div></div><p style="color:var(--gray);font-size:0.85rem;"><i class="fas fa-info-circle"></i> A confirmation will be sent to your Telebirr account.</p></div>
+          <div class="payment-form-area" id="pf-cbe"><h4><i class="fas fa-university"></i> CBE Bank Transfer</h4><div class="payment-input-row"><div class="form-group"><label><i class="fas fa-hashtag" style="color:var(--gold);margin-right:6px;"></i> Account Number</label><input type="text" class="form-control" id="cbe-account" placeholder="1000XXXXXXXXXX" maxlength="16"><div class="payment-error" id="cbe-error">Please enter a valid CBE account number (13+ digits)</div></div></div><p style="color:var(--gray);font-size:0.85rem;"><i class="fas fa-info-circle"></i> Amount will be debited from your CBE account.</p></div>
+          <div class="payment-form-area" id="pf-awash"><h4><i class="fas fa-university"></i> Awash Bank Transfer</h4><div class="payment-input-row"><div class="form-group"><label><i class="fas fa-hashtag" style="color:var(--gold);margin-right:6px;"></i> Account Number</label><input type="text" class="form-control" id="awash-account" placeholder="Enter Awash account number" maxlength="16"><div class="payment-error" id="awash-error">Please enter a valid Awash account number</div></div></div><p style="color:var(--gray);font-size:0.85rem;"><i class="fas fa-info-circle"></i> Amount will be debited from your Awash Bank account.</p></div>
+          <div class="payment-form-area" id="pf-abyssinia"><h4><i class="fas fa-university"></i> Bank of Abyssinia Transfer</h4><div class="payment-input-row"><div class="form-group"><label><i class="fas fa-hashtag" style="color:var(--gold);margin-right:6px;"></i> Account Number</label><input type="text" class="form-control" id="abyssinia-account" placeholder="Enter Abyssinia account number" maxlength="16"><div class="payment-error" id="abyssinia-error">Please enter a valid account number</div></div></div></div>
+          <div class="payment-form-area" id="pf-cbebirr"><h4><i class="fas fa-mobile-alt"></i> CBE Birr Mobile Payment</h4><div class="payment-input-row"><div class="form-group"><label><i class="fas fa-phone" style="color:var(--gold);margin-right:6px;"></i> Phone Number</label><input type="tel" class="form-control" id="cbebirr-phone" placeholder="09XXXXXXXX" maxlength="10"><div class="payment-error" id="cbebirr-error">Please enter a valid 10-digit phone number starting with 09</div></div></div></div>
+          <div class="payment-form-area" id="pf-visa"><h4><i class="fas fa-credit-card"></i> Visa / Mastercard Payment</h4><div class="payment-input-row"><div class="form-group"><label><i class="fas fa-credit-card" style="color:var(--gold);margin-right:6px;"></i> Card Number</label><input type="text" class="form-control" id="visa-card" placeholder="XXXX XXXX XXXX XXXX" maxlength="19"><div class="payment-error" id="visa-error">Please enter a valid card number</div></div><div class="form-group" style="max-width:120px;"><label>Expiry</label><input type="text" class="form-control" id="visa-expiry" placeholder="MM/YY" maxlength="5"></div><div class="form-group" style="max-width:100px;"><label>CVV</label><input type="text" class="form-control" id="visa-cvv" placeholder="***" maxlength="3"></div></div></div>
+          <div class="button-group">
+            <button class="btn btn-outline" onclick="goToStep(4)"><i class="fas fa-arrow-left"></i> Back</button>
+            <button class="btn btn-success" onclick="validateAndPay()" id="payBtn" style="font-size:1.1rem; padding:15px 40px;" disabled><i class="fas fa-lock"></i> Confirm & Pay</button>
+          </div>
+        </div>
+        <!-- STEP 6: Confirmation -->
+        <div id="step6-content" style="display:none;">
+          <div class="success-page">
+            <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+            <h2 style="color:#003580;">Booking Confirmed!</h2>
+            <p>Your flight has been successfully booked. A confirmation email has been sent.</p>
+            <div class="booking-reference" id="bookingReference"></div>
+            <div class="booking-details" id="bookingDetails"></div>
+            <div class="button-group" style="justify-content:center; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="downloadTicket()"><i class="fas fa-download"></i> Download Ticket</button>
+              <button class="btn btn-primary" onclick="downloadReceipt()" style="background:linear-gradient(135deg, var(--primary), var(--primary-light));"><i class="fas fa-file-invoice-dollar"></i> Download Receipt</button>
+              <button class="btn btn-outline" onclick="printTicket()"><i class="fas fa-print"></i> Print</button>
+            </div>
+            <div style="margin-top:25px; padding:25px; background:linear-gradient(135deg, rgba(217,160,91,0.08), rgba(140,98,57,0.08)); border:2px solid var(--gold); border-radius:18px; text-align:center;">
+              <i class="fas fa-suitcase-rolling" style="font-size:2.2rem; color:var(--gold); display:block; margin-bottom:10px;"></i>
+              <h4 style="color:var(--dark); margin-bottom:8px;">Ready to Pack?</h4>
+              <p style="color:var(--gray); font-size:0.9rem; margin-bottom:15px;">Check your baggage weight allowance and calculate any extra fees based on your booking class.</p>
+              <button class="btn btn-primary" onclick="goToBaggage()" style="background:linear-gradient(135deg, var(--gold), var(--primary)); font-size:1rem; padding:14px 35px;"><i class="fas fa-suitcase-rolling"></i> Check Your Baggage</button>
+            </div>
+            <button class="btn btn-outline" onclick="resetBooking()" style="margin-top:20px;"><i class="fas fa-plus"></i> Book Another Flight</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">
+    &copy; 2026 <span class="notranslate">Ineit Airlines</span>. All Rights Reserved.
+  </div>
+
+  <div style="position:fixed; bottom:20px; right:20px; z-index:9999; background:white; padding:10px; border-radius:10px; box-shadow:0 5px 15px rgba(0,0,0,0.2); display:flex; align-items:center; gap:8px;">
+    <i class="fas fa-globe" style="color:#0056b3; font-size:1.2rem;"></i>
+    <select id="custom-lang-selector" onchange="changeLanguage(this.value)" style="border:1px solid #a8b8d8; border-radius:8px; padding:5px 10px; font-family:'Poppins',sans-serif; color:#003d80; outline:none; cursor:pointer;">
+      <option value="en">English</option>
+      <option value="am">Amharic</option>
+      <option value="ar">Arabic</option>
+      <option value="zh-CN">Chinese (Simplified)</option>
+      <option value="fr">French</option>
+      <option value="de">German</option>
+      <option value="it">Italian</option>
+      <option value="ja">Japanese</option>
+      <option value="ko">Korean</option>
+      <option value="pt">Portuguese</option>
+      <option value="ru">Russian</option>
+      <option value="es">Spanish</option>
+      <option value="sw">Swahili</option>
+      <option value="tr">Turkish</option>
+    </select>
+  </div>
+
+  <script>
+    // Global variables
+    let currentStep = 1;
+    let selectedFlight = null;
+    let passengers = [];
+    let selectedSeats = [];
+    let totalPrice = 0;
+    let taxes = 0;
+    let serviceFee = 0;
+    let bookingData = {};
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const nextWeek = new Date(today);
+      nextWeek.setDate(nextWeek.getDate() + 7);
+
+      const fmt = (date) => date.toISOString().split('T')[0];
+
+      const deptEl = document.getElementById('departDate');
+      const retEl = document.getElementById('returnDate');
+      deptEl.min = fmt(today);
+      retEl.min = fmt(tomorrow);
+      deptEl.value = fmt(tomorrow);
+      retEl.value = fmt(nextWeek);
+
+      deptEl.addEventListener('change', function () {
+        const depDate = new Date(this.value);
+        depDate.setDate(depDate.getDate() + 1);
+        retEl.min = fmt(depDate);
+        if (retEl.value && new Date(retEl.value) <= new Date(this.value)) {
+          retEl.value = fmt(depDate);
+        }
+      });
+
+      // Populate city datalist with managed flights only (with timeout to avoid blocking)
+      const cityController = new AbortController();
+      const cityTimeout = setTimeout(() => cityController.abort(), 10000);
+      fetch('api_flights.php', { signal: cityController.signal })
+        .then(res => res.json())
+        .then(flights => {
+          clearTimeout(cityTimeout);
+          const datalist = document.getElementById('city-options');
+          if (datalist) {
+            const managedCities = new Set();
+            flights.forEach(f => {
+              if (f.managed) {
+                managedCities.add(f.departure);
+                managedCities.add(f.destination);
+              }
+            });
+            datalist.innerHTML = '';
+            managedCities.forEach(city => {
+              const opt = document.createElement('option');
+              opt.value = city;
+              datalist.appendChild(opt);
+            });
+          }
+        })
+        .catch(err => { clearTimeout(cityTimeout); console.warn('City list could not load:', err.message); });
+
+      // Auto-fill destination from URL parameter (from Explore page "Book Now")
+      const urlParams = new URLSearchParams(window.location.search);
+      const destParam = urlParams.get('destination');
+      if (destParam) {
+        const toField = document.getElementById('toCity');
+        if (toField) {
+          toField.value = destParam;
+          // Highlight the field briefly to show it was auto-filled
+          toField.style.borderColor = '#28a745';
+          toField.style.boxShadow = '0 0 0 4px rgba(40,167,69,0.15)';
+          setTimeout(() => {
+            toField.style.borderColor = '';
+            toField.style.boxShadow = '';
+          }, 2000);
+        }
+      }
+    });
+
+    function goToStep(step) {
+      currentStep = step;
+      for (let i = 1; i <= 6; i++) {
+        const stepElement = document.getElementById('step' + i);
+        const contentElement = document.getElementById('step' + i + '-content');
+        if (i < step) {
+          stepElement.className = 'progress-step completed';
+        } else if (i === step) {
+          stepElement.className = 'progress-step active';
+        } else {
+          stepElement.className = 'progress-step';
+        }
+        if (contentElement) {
+          contentElement.style.display = i === step ? 'block' : 'none';
+        }
+      }
+    }
+
+    let allFlights = [];
+    let selectedFlightObj = null;
+
+    function searchFlights() {
+      const from = (document.getElementById('fromCity').value || '').trim();
+      const to = (document.getElementById('toCity').value || '').trim();
+      const departDate = (document.getElementById('departDate').value || '').trim();
+
+      const btn = document.querySelector('#step1-content .btn-primary');
+      const originalBtnHTML = btn ? btn.innerHTML : 'Search Flights';
+
+      const setLoading = (loading) => {
+        if (!btn) return;
+        if (loading) {
+          btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
+          btn.disabled = true;
+        } else {
+          btn.innerHTML = originalBtnHTML;
+          btn.disabled = false;
+        }
+      };
+
+      if (!from || !to || !departDate) {
+        alert('Please fill in From, To and Departure Date fields.');
+        return;
+      }
+
+      if (from.toLowerCase() === to.toLowerCase()) {
+        alert('Departure and destination cities cannot be the same.');
+        return;
+      }
+
+      setLoading(true);
+
+      // Use AbortController so fetch never hangs forever (15 second timeout)
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+      const url = 'api_flights.php?departure=' + encodeURIComponent(from)
+                + '&destination=' + encodeURIComponent(to)
+                + '&date=' + encodeURIComponent(departDate);
+
+      fetch(url, { signal: controller.signal })
+        .then(res => {
+          clearTimeout(timeoutId);
+          if (!res.ok) throw new Error('Server error: ' + res.status);
+          return res.json();
+        })
+        .then(dbFlights => {
+          if (!Array.isArray(dbFlights) || dbFlights.length === 0) {
+            // Fallback: generate mock flights so user is never stuck
+            dbFlights = [
+              { id: 9001, flight_no: 'IN-101', departure: from, destination: to, date: departDate, price: 299 },
+              { id: 9002, flight_no: 'IN-202', departure: from, destination: to, date: departDate, price: 349 },
+              { id: 9003, flight_no: 'IN-303', departure: from, destination: to, date: departDate, price: 399 }
+            ];
+          }
+          const times = ['06:00', '08:30', '10:00', '12:30', '14:00', '16:30', '18:00', '20:00'];
+          allFlights = dbFlights.map((f, idx) => {
+            const depTime = times[idx % times.length];
+            const depH = parseInt(depTime.split(':')[0]);
+            const depM = depTime.split(':')[1];
+            const arrH = (depH + 2) % 24;
+            const arrTime = String(arrH).padStart(2, '0') + ':' + depM;
+            // Use actual DB price if available, otherwise estimate by destination
+            const dbPrice = parseFloat(f.price) || 0;
+            const estimatedPrice = (function(dest) {
+              dest = (dest || '').toLowerCase();
+              if (dest.includes('new york') || dest.includes('toronto') || dest.includes('chicago')) return 950;
+              if (dest.includes('london') || dest.includes('paris') || dest.includes('rome') || dest.includes('frankfurt')) return 850;
+              if (dest.includes('dubai') || dest.includes('abu dhabi') || dest.includes('doha') || dest.includes('istanbul')) return 720;
+              if (dest.includes('mumbai') || dest.includes('beijing') || dest.includes('tokyo') || dest.includes('singapore') || dest.includes('seoul') || dest.includes('sydney')) return 600;
+              if (dest.includes('nairobi') || dest.includes('kigali') || dest.includes('johannesburg') || dest.includes('cape town')) return 350;
+              if (dest.includes('los angeles')) return 900;
+              return 299;
+            })(f.destination);
+            return {
+              id: f.id,
+              airline: '<span class="notranslate">Ineit Airlines</span>',
+              flightNumber: f.flight_no || ('IN-' + (idx + 101)),
+              from: f.departure,
+              to: f.destination,
+              departTime: depTime,
+              arriveTime: arrTime,
+              duration: '2h 00m',
+              price: dbPrice > 0 ? dbPrice : estimatedPrice,
+              stops: 'Direct',
+              seats: Math.floor(Math.random() * 50) + 10,
+              date: f.date
+            };
+          });
+          displayFlights(allFlights);
+          setLoading(false);
+          goToStep(2);
+        })
+        .catch(err => {
+          clearTimeout(timeoutId);
+          setLoading(false);
+          if (err.name === 'AbortError') {
+            alert('Search timed out. The server took too long to respond. Please try again.');
+          } else {
+            // Fallback: show mock flights so user is not blocked
+            console.warn('Flight search error, using fallback flights:', err.message);
+            const times = ['06:00', '10:00', '14:00'];
+            allFlights = times.map((t, idx) => {
+              const depH = parseInt(t.split(':')[0]);
+              const arrTime = String((depH + 2) % 24).padStart(2, '0') + ':' + t.split(':')[1];
+              return {
+                id: 9000 + idx,
+                airline: '<span class="notranslate">Ineit Airlines</span>',
+                flightNumber: 'IN-' + (101 + idx),
+                from: from, to: to,
+                departTime: t, arriveTime: arrTime,
+                duration: '2h 00m', price: 299 + idx * 50,
+                stops: 'Direct', seats: 30 + idx * 5, date: departDate
+              };
+            });
+            displayFlights(allFlights);
+            goToStep(2);
+          }
+        });
+    }
+
+    function displayFlights(flights) {
+      const resultsDiv = document.getElementById('flightResults');
+      resultsDiv.innerHTML = '';
+      flights.forEach(flight => {
+        const flightCard = document.createElement('div');
+        flightCard.className = 'flight-card';
+        flightCard.onclick = () => selectThisFlight(flight.id);
+        flightCard.id = `flight-${flight.id}`;
+        flightCard.innerHTML = `
+          <div class="flight-info">
+            <div>
+              <strong>${flight.airline}</strong>
+              <div style="color:#666;">${flight.flightNumber}</div>
+            </div>
+            <div class="flight-time">
+              <div class="time">${flight.departTime}</div>
+              <div class="airport">${flight.from.split(' ')[0]}</div>
+            </div>
+            <div class="flight-duration">
+              <div class="duration-line"></div>
+              <div class="duration-text">${flight.duration}</div>
+            </div>
+            <div class="flight-time">
+              <div class="time">${flight.arriveTime}</div>
+              <div class="airport">${flight.to.split(' ')[0]}</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="flight-price">$${flight.price}</div>
+            <div class="flight-availability"><i class="fas fa-chair"></i> ${flight.seats} seats left</div>
+          </div>
+        `;
+        resultsDiv.appendChild(flightCard);
+      });
+    }
+
+    function selectThisFlight(flightId) {
+      document.querySelectorAll('.flight-card').forEach(card => card.classList.remove('selected'));
+      document.getElementById(`flight-${flightId}`).classList.add('selected');
+      selectedFlight = flightId;
+      selectedFlightObj = allFlights.find(f => f.id == flightId);
+      document.getElementById('selectFlightBtn').disabled = false;
+    }
+
+    function selectFlight() {
+      if (!selectedFlight) { alert('Please select a flight'); return; }
+      const passengerCount = document.getElementById('passengerCount').value;
+      const passengerDiv = document.getElementById('passengerForms');
+      passengerDiv.innerHTML = '';
+      for (let i = 0; i < passengerCount; i++) {
+        passengerDiv.innerHTML += `
+          <div class="passenger-details">
+            <div class="passenger-header">
+              <div class="passenger-number">${i + 1}</div>
+              <h4>Passenger ${i + 1}</h4>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label><i class="fas fa-user" style="color:var(--gold);margin-right:6px;"></i> First Name</label><input type="text" class="form-control" id="firstName${i}" placeholder="First name" required></div>
+              <div class="form-group"><label><i class="fas fa-user" style="color:var(--gold);margin-right:6px;"></i> Last Name</label><input type="text" class="form-control" id="lastName${i}" placeholder="Last name" required></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label><i class="fas fa-id-card" style="color:var(--gold);margin-right:6px;"></i> Fayida Number</label><input type="text" class="form-control" id="fayida${i}" placeholder="Enter Fayida ID number" required></div>
+              <div class="form-group"><label><i class="fas fa-passport" style="color:var(--gold);margin-right:6px;"></i> Passport Number</label><input type="text" class="form-control" id="passport${i}" placeholder="Passport number"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label><i class="fas fa-calendar" style="color:var(--gold);margin-right:6px;"></i> Date of Birth</label><input type="date" class="form-control" id="dob${i}"></div>
+              <div class="form-group"><label><i class="fas fa-phone" style="color:var(--gold);margin-right:6px;"></i> Phone Number</label><input type="tel" class="form-control" id="phone${i}" placeholder="09XXXXXXXX"></div>
+            </div>
+            ${i === 0 ? '<div class="form-row"><div class="form-group"><label><i class="fas fa-envelope" style="color:var(--gold);margin-right:6px;"></i> Email Address (For Booking)</label><input type="email" class="form-control" id="email0" placeholder="your@email.com" required></div></div>' : ''}
+          </div>
+        `;
+      }
+      goToStep(3);
+    }
+
+    function savePassengers() {
+      const passengerCount = document.getElementById('passengerCount').value;
+      passengers = [];
+      for (let i = 0; i < passengerCount; i++) {
+        const firstName = document.getElementById(`firstName${i}`).value;
+        const lastName = document.getElementById(`lastName${i}`).value;
+        const fayida = document.getElementById(`fayida${i}`).value;
+        if (!firstName || !lastName) { alert(`Please fill in passenger ${i+1} name details`); return; }
+        if (!fayida) { alert(`Please enter the Fayida Number for passenger ${i+1}`); return; }
+        let email = '';
+        if (i === 0) {
+          email = document.getElementById('email0').value;
+          if (!email) { alert('Please enter an email address for the booking'); return; }
+        }
+        passengers.push({
+          firstName,
+          lastName,
+          fayida,
+          passport: document.getElementById(`passport${i}`).value,
+          phone: document.getElementById(`phone${i}`).value,
+          email: email
+        });
+      }
+      generateSeatMap();
+      goToStep(4);
+    }
+
+    function generateSeatMap() {
+      const cabins = {
+        'first-class-seats': { rows: [1,2] },
+        'business-class-seats': { rows: [3,4,5,6] },
+        'economy-class-seats': { rows: [7,8,9,10,11,12,13,14,15] }
+      };
+      Object.keys(cabins).forEach(id => {
+        const container = document.getElementById(id);
+        container.innerHTML = '';
+        const letters = ['A','B','C','D','E','F'];
+        cabins[id].rows.forEach(row => {
+          const rowDiv = document.createElement('div');
+          rowDiv.className = 'seat-row';
+          letters.forEach(letter => {
+            const seatId = `${row}${letter}`;
+            const seat = document.createElement('div');
+            seat.className = 'seat';
+            seat.textContent = seatId;
+            if (Math.random() > 0.8) { seat.classList.add('booked'); }
+            else { seat.onclick = () => toggleSeatVisual(seat, seatId); }
+            rowDiv.appendChild(seat);
+          });
+          container.appendChild(rowDiv);
+        });
+      });
+      selectedSeats = [];
+      document.getElementById('confirmSeatsBtn').disabled = true;
+    }
+
+    function toggleSeatVisual(element, seatId) {
+      if (element.classList.contains('booked')) return;
+      const passengerCount = passengers.length;
+      if (element.classList.contains('selected')) {
+        element.classList.remove('selected');
+        selectedSeats = selectedSeats.filter(s => s !== seatId);
+      } else {
+        if (selectedSeats.length >= passengerCount) { alert(`You can only select ${passengerCount} seats`); return; }
+        element.classList.add('selected');
+        selectedSeats.push(seatId);
+      }
+      document.getElementById('confirmSeatsBtn').disabled = selectedSeats.length !== passengerCount;
+    }
+
+    function confirmSeats() {
+      if (selectedSeats.length !== passengers.length) { alert(`Please select ${passengers.length} seats`); return; }
+      const basePrice = selectedFlightObj ? selectedFlightObj.price : 299;
+      const travelClass = document.getElementById('travelClass').value;
+      const classMultipliers = { 'economy':1.0, 'premium':1.6, 'business':2.8, 'first':4.5 };
+      const classLabels = { 'economy':'Economy', 'premium':'Premium Economy', 'business':'Business', 'first':'First Class' };
+      const multiplier = classMultipliers[travelClass] || 1;
+      const classPrice = Math.round(basePrice * multiplier);
+      const passengerCount = passengers.length;
+      totalPrice = classPrice * passengerCount;
+      taxes = Math.round(totalPrice * 0.1);
+      serviceFee = Math.round(totalPrice * 0.03);
+      const grandTotal = totalPrice + taxes + serviceFee;
+      const summaryDiv = document.getElementById('priceSummary');
+      summaryDiv.innerHTML = `
+        <div class="price-row"><span>Base Fare (${classLabels[travelClass]}) <span class="class-price-badge">${multiplier}x</span></span><span>$${classPrice} / person</span></div>
+        <div class="price-row"><span>Passengers (x${passengerCount})</span><span>$${totalPrice}</span></div>
+        <div class="price-row"><span>Taxes & Airport Fees (10%)</span><span>$${taxes}</span></div>
+        <div class="price-row"><span>Service Fee (3%)</span><span>$${serviceFee}</span></div>
+        <div class="price-total"><span>Grand Total</span><span>$${grandTotal}</span></div>
+      `;
+      // Reset payment UI
+      selectedPaymentMethod = null;
+      document.querySelectorAll('.payment-method-card').forEach(c => c.classList.remove('selected'));
+      document.querySelectorAll('.payment-form-area').forEach(f => f.classList.remove('visible'));
+      document.getElementById('payBtn').disabled = true;
+      goToStep(5);
+    }
+
+    let selectedPaymentMethod = null;
+    function selectPaymentMethod(method) {
+      selectedPaymentMethod = method;
+      document.querySelectorAll('.payment-method-card').forEach(c => c.classList.remove('selected'));
+      document.getElementById(`pm-${method}`).classList.add('selected');
+      document.querySelectorAll('.payment-form-area').forEach(f => f.classList.remove('visible'));
+      const form = document.getElementById(`pf-${method}`);
+      if (form) form.classList.add('visible');
+      document.getElementById('payBtn').disabled = false;
+    }
+
+    function validateAndPay() {
+      if (!selectedPaymentMethod) { alert('Please select a payment method'); return; }
+      // Validation per method
+      if (selectedPaymentMethod === 'telebirr') {
+        const phone = document.getElementById('telebirr-phone').value.trim();
+        const err = document.getElementById('telebirr-error');
+        if (!phone || phone.length !== 10 || !phone.startsWith('09')) { err.style.display='block'; return; }
+        err.style.display='none';
+      }
+      if (selectedPaymentMethod === 'cbe') {
+        const acc = document.getElementById('cbe-account').value.trim();
+        const err = document.getElementById('cbe-error');
+        if (!acc || acc.length < 13) { err.style.display='block'; return; }
+        err.style.display='none';
+      }
+      if (selectedPaymentMethod === 'awash') {
+        const acc = document.getElementById('awash-account').value.trim();
+        const err = document.getElementById('awash-error');
+        if (!acc || acc.length < 8) { err.style.display='block'; return; }
+        err.style.display='none';
+      }
+      if (selectedPaymentMethod === 'abyssinia') {
+        const acc = document.getElementById('abyssinia-account').value.trim();
+        const err = document.getElementById('abyssinia-error');
+        if (!acc || acc.length < 8) { err.style.display='block'; return; }
+        err.style.display='none';
+      }
+      if (selectedPaymentMethod === 'cbebirr') {
+        const phone = document.getElementById('cbebirr-phone').value.trim();
+        const err = document.getElementById('cbebirr-error');
+        if (!phone || phone.length !== 10 || !phone.startsWith('09')) { err.style.display='block'; return; }
+        err.style.display='none';
+      }
+      if (selectedPaymentMethod === 'visa') {
+        const card = document.getElementById('visa-card').value.trim();
+        const err = document.getElementById('visa-error');
+        if (!card || card.replace(/\s/g,'').length < 13) { err.style.display='block'; return; }
+        err.style.display='none';
+      }
+      // Simulate processing
+      const payBtn = document.getElementById('payBtn');
+      payBtn.disabled = true;
+      payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing';
+      setTimeout(() => {
+        // Build booking data for confirmation
+        bookingData = {
+          flight: selectedFlightObj,
+          passengers,
+          seats: selectedSeats,
+          total: totalPrice,
+          taxes,
+          serviceFee,
+          grandTotal: totalPrice + taxes + serviceFee,
+          paymentMethod: selectedPaymentMethod
+        };
+        
+        const bookingRef = 'REF' + Math.floor(Math.random()*1000000);
+        
+        // POST to backend
+        fetch('process_booking.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                booking_ref: bookingRef,
+                passenger_name: passengers[0].firstName + ' ' + passengers[0].lastName,
+                flight_no: bookingData.flight.flightNumber,
+                departure_city: bookingData.flight.from.split(' ')[0],
+                destination_city: bookingData.flight.to.split(' ')[0],
+                departure_date: document.getElementById('departDate').value,
+                return_date: document.getElementById('returnDate').value,
+                seats: selectedSeats.join(', '),
+                travel_class: document.getElementById('travelClass').value,
+                total_price: bookingData.grandTotal,
+                email: passengers[0].email
+            })
+        }).then(res => res.json()).then(data => {
+            if (data.success) {
+                // Show confirmation details
+                document.getElementById('bookingReference').innerText = bookingRef;
+                const detailsDiv = document.getElementById('bookingDetails');
+                detailsDiv.innerHTML = `
+                  <div class="detail-row"><div class="detail-label">Flight</div><div class="detail-value">${bookingData.flight.airline} ${bookingData.flight.flightNumber}</div></div>
+                  <div class="detail-row"><div class="detail-label">From</div><div class="detail-value">${bookingData.flight.from} (${bookingData.flight.departTime})</div></div>
+                  <div class="detail-row"><div class="detail-label">To</div><div class="detail-value">${bookingData.flight.to} (${bookingData.flight.arriveTime})</div></div>
+                  <div class="detail-row"><div class="detail-label">Passengers</div><div class="detail-value">${bookingData.passengers.length}</div></div>
+                  <div class="detail-row"><div class="detail-label">Seats</div><div class="detail-value">${bookingData.seats.join(', ')}</div></div>
+                  <div class="detail-row"><div class="detail-label">Total Paid</div><div class="detail-value">$${bookingData.grandTotal}</div></div>
+                  <div class="detail-row"><div class="detail-label">Payment Method</div><div class="detail-value">${bookingData.paymentMethod}</div></div>
+                `;
+                
+                // Update download buttons to include ID
+                const receiptBtn = document.querySelector('button[onclick="downloadReceipt()"]');
+                if (receiptBtn) {
+                    receiptBtn.setAttribute('onclick', `window.open('receipt.php?id=${data.id}', '_blank')`);
+                }
+                const ticketBtn = document.querySelector('button[onclick="downloadTicket()"]');
+                if (ticketBtn) {
+                    ticketBtn.setAttribute('onclick', `window.open('ticket.php?id=${data.id}', '_blank')`);
+                }
+                
+                goToStep(6);
+            } else {
+                alert('Booking failed: ' + (data.error || 'Unknown error'));
+                payBtn.disabled = false;
+                payBtn.innerHTML = '<i class="fas fa-lock"></i> Confirm & Pay';
+            }
+        }).catch(err => {
+            alert('Error processing booking.');
+            console.error(err);
+            payBtn.disabled = false;
+            payBtn.innerHTML = '<i class="fas fa-lock"></i> Confirm & Pay';
+        });
+      }, 1500);
+    }
+
+    function resetBooking() {
+      location.reload();
+    }
+    function downloadTicket() { alert('Ticket download not implemented in demo.'); }
+    function downloadReceipt() { alert('Receipt download not implemented in demo.'); }
+    function printTicket() { window.print(); }
+    function goToBaggage() { window.location.href = 'baggage.html'; }
+    function changeLanguage(lang) {
+      var selectField = document.querySelector('.goog-te-combo');
+      if (selectField) {
+        selectField.value = lang;
+        selectField.dispatchEvent(new Event('change'));
+      } else {
+        setTimeout(function() { changeLanguage(lang); }, 500);
+      }
+    }
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        let match = document.cookie.match(/googtrans=\/en\/([a-zA-Z-]+)/);
+        let sel = document.getElementById('custom-lang-selector');
+        if (match && match[1] && sel) {
+          sel.value = match[1];
+        }
+      }, 500);
+    });
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({pageLanguage: 'en', includedLanguages: 'en,am,ar,zh-CN,fr,de,it,ja,ko,pt,ru,es,sw,tr'}, 'google_translate_element');
+    }
+  </script>
+  <div id="google_translate_element" style="display:none;"></div>
+  <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <!-- Chatbot Widget -->
+  <div class="chat-container" id="chatWidget">
+    <div class="chat-box" id="chatBox">
+      <div class="chat-header">
+        <div class="chat-avatar"><i class="fas fa-headset"></i></div>
+        <div class="chat-info">
+          <h4>Ineit Assistant</h4>
+          <span><i class="fas fa-circle" style="color:#4ade80;font-size:0.5rem;margin-right:4px;"></i>Online</span>
+        </div>
+        <button class="chat-close" onclick="toggleChat()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="chat-content" id="chatContent"></div>
+      <div class="chat-input-area">
+        <input type="text" id="chatInput" placeholder="Ask me anything..." onkeypress="if(event.key==='Enter')sendChat()">
+        <button onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+    <button class="chat-toggle" onclick="toggleChat()" id="chatToggleBtn">
+      <i class="fas fa-headset"></i>
+      <div class="badge"></div>
+    </button>
+  </div>
+
+  <script>
+    // ===== CHATBOT ENGINE =====
+    let chatOpen = false;
+    let chatInitialized = false;
+
+    function toggleChat() {
+      chatOpen = !chatOpen;
+      const box = document.getElementById('chatBox');
+      const btn = document.getElementById('chatToggleBtn');
+      if (chatOpen) {
+        box.classList.add('open');
+        btn.style.display = 'none';
+        if (!chatInitialized) {
+          chatInitialized = true;
+          addBotMessage('👋 Welcome to <b>Ineit Airlines</b>! I\'m your virtual assistant. How can I help you today?');
+          showQuickReplies(['Book a flight', 'Flight status', 'Baggage info', 'Payment methods', 'Contact support']);
+        }
+        document.getElementById('chatInput').focus();
+      } else {
+        box.classList.remove('open');
+        btn.style.display = 'flex';
+      }
+    }
+
+    function addBotMessage(text) {
+      const content = document.getElementById('chatContent');
+      const msg = document.createElement('div');
+      msg.className = 'chat-message bot';
+      msg.innerHTML = `<div class="chat-bubble">${text}</div>`;
+      content.appendChild(msg);
+      content.scrollTop = content.scrollHeight;
+    }
+
+    function addUserMessage(text) {
+      const content = document.getElementById('chatContent');
+      const msg = document.createElement('div');
+      msg.className = 'chat-message user';
+      msg.innerHTML = `<div class="chat-bubble">${text}</div>`;
+      content.appendChild(msg);
+      content.scrollTop = content.scrollHeight;
+    }
+
+    function showQuickReplies(replies) {
+      const content = document.getElementById('chatContent');
+      const container = document.createElement('div');
+      container.className = 'chat-quick-replies';
+      replies.forEach(r => {
+        const btn = document.createElement('button');
+        btn.className = 'chat-quick-btn';
+        btn.textContent = r;
+        btn.onclick = () => { container.remove(); handleUserInput(r); };
+        container.appendChild(btn);
+      });
+      content.appendChild(container);
+      content.scrollTop = content.scrollHeight;
+    }
+
+    function showTyping() {
+      const content = document.getElementById('chatContent');
+      const typing = document.createElement('div');
+      typing.className = 'chat-message bot';
+      typing.id = 'typingIndicator';
+      typing.innerHTML = `<div class="chat-bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+      content.appendChild(typing);
+      content.scrollTop = content.scrollHeight;
+    }
+
+    function removeTyping() {
+      const t = document.getElementById('typingIndicator');
+      if (t) t.remove();
+    }
+
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      handleUserInput(text);
+    }
+
+    function handleUserInput(text) {
+      addUserMessage(text);
+      showTyping();
+      setTimeout(() => {
+        removeTyping();
+        const response = generateResponse(text);
+        addBotMessage(response.answer);
+        if (response.quickReplies) {
+          showQuickReplies(response.quickReplies);
+        }
+      }, 600 + Math.random() * 600);
+    }
+
+    function generateResponse(input) {
+      const q = input.toLowerCase().trim();
+
+      // Greetings
+      if (/^(hi|hello|hey|good\s*(morning|afternoon|evening)|greetings|selam|salam)/.test(q)) {
+        return { answer: '👋 Hello! Welcome to Ineit Airlines. How can I assist you today?', quickReplies: ['Book a flight', 'Flight status', 'Baggage info', 'Payment methods'] };
+      }
+
+      // Booking / Reservation
+      if (/book|reserv|ticket|flight.*book|how.*book|make.*reservation/.test(q)) {
+        return { answer: '✈️ <b>Booking a Flight</b><br><br>To book a flight with Ineit Airlines:<br>1️⃣ Enter your departure &amp; destination cities<br>2️⃣ Select your travel dates &amp; passengers<br>3️⃣ Click <b>Search Flights</b><br>4️⃣ Choose a flight from the results<br>5️⃣ Enter passenger details &amp; select seats<br>6️⃣ Choose a payment method &amp; confirm<br><br>You\'re already on the reservation page — start by filling in the form above! 😊', quickReplies: ['Payment methods', 'Baggage allowance', 'Cancel booking'] };
+      }
+
+      // Flight status
+      if (/status|track|where.*flight|delayed|on.*time|flight.*info|arrival|depart/.test(q)) {
+        return { answer: '🛫 <b>Flight Status</b><br><br>You can check real-time flight status on our <a href="status.php" style="color:var(--primary);font-weight:600;">Flight Status</a> page.<br><br>Enter your flight number (e.g., <b>IN-1001</b>) or route to see:<br>• Departure &amp; arrival times<br>• Current status (On Time / Delayed / Boarding)<br>• Gate information<br>• Live tracking on our flight map', quickReplies: ['Flight map', 'Book a flight', 'Contact support'] };
+      }
+
+      // Baggage
+      if (/baggage|luggage|bag|carry.?on|checked.*bag|weight|kg|kilo|suitcase|overweight|extra.*bag/.test(q)) {
+        return { answer: '🧳 <b>Baggage Information</b><br><br><b>Carry-on Allowance:</b><br>• Economy: 7 kg (1 bag)<br>• Business: 10 kg (2 bags)<br>• First Class: 12 kg (2 bags)<br><br><b>Checked Baggage:</b><br>• Economy: 23 kg<br>• Business: 32 kg<br>• First Class: 40 kg<br><br>Visit our <a href="baggage.html" style="color:var(--primary);font-weight:600;">Baggage Calculator</a> for detailed fees and extra baggage options.', quickReplies: ['Extra baggage fees', 'Prohibited items', 'Book a flight'] };
+      }
+
+      // Payment
+      if (/pay|payment|how.*pay|telebirr|cbe|awash|abyssinia|visa|mastercard|bank|mobile.*money|birr/.test(q)) {
+        return { answer: '💳 <b>Payment Methods</b><br><br>We accept multiple payment options:<br><br>📱 <b>Telebirr</b> — Mobile payment<br>🏦 <b>CBE</b> — Commercial Bank of Ethiopia<br>🏛️ <b>Awash Bank</b> — Bank transfer<br>💳 <b>Bank of Abyssinia</b> — Bank transfer<br>📲 <b>CBE Birr</b> — Mobile banking<br>💳 <b>Visa / Mastercard</b> — International cards<br><br>All transactions are secured with encryption 🔒', quickReplies: ['Book a flight', 'Refund policy', 'Contact support'] };
+      }
+
+      // Cancellation / Refund
+      if (/cancel|refund|money.*back|change.*flight|reschedule|modify/.test(q)) {
+        return { answer: '🔄 <b>Cancellation &amp; Changes</b><br><br>• <b>Free cancellation</b> within 24 hours of booking<br>• After 24 hours: cancellation fee applies (10-25% of fare)<br>• <b>Flight changes:</b> subject to fare difference + change fee<br>• <b>Refunds:</b> processed within 7-14 business days<br><br>To cancel or modify your booking, contact our support team with your booking reference number.', quickReplies: ['Contact support', 'Book a flight', 'Baggage info'] };
+      }
+
+      // Check-in
+      if (/check.?in|boarding.*pass|online.*check|web.*check/.test(q)) {
+        return { answer: '📋 <b>Check-in Information</b><br><br>• <b>Online check-in:</b> Available 24–2 hours before departure<br>• <b>Airport check-in:</b> Opens 3 hours before departure<br>• <b>Check-in closes:</b> 45 minutes before departure<br>• Your boarding pass will be sent via email or SMS<br><br>Make sure to carry a valid ID/passport!', quickReplies: ['Baggage info', 'Flight status', 'Book a flight'] };
+      }
+
+      // Destinations / Routes
+      if (/destination|route|where.*fly|cities|which.*city|domestic|international/.test(q)) {
+        return { answer: '🌍 <b>Our Destinations</b><br><br>Ineit Airlines operates flights to multiple destinations across:<br><br>🇪🇹 <b>Domestic:</b> Addis Ababa, Bahir Dar, Gondar, Lalibela, Mekelle, Jimma, Dire Dawa, Hawassa, and more<br><br>🌐 <b>International:</b> Dubai, Nairobi, London, Paris, New York, Beijing, Tokyo, and more<br><br>Use the search form above to find available flights on your route!', quickReplies: ['Book a flight', 'Flight status', 'Baggage info'] };
+      }
+
+      // Contact / Support
+      if (/contact|support|help|call|email|phone|customer.*service|speak.*agent|human/.test(q)) {
+        return { answer: '📞 <b>Contact Support</b><br><br>📧 <b>Email:</b> support@ineitairlines.com<br>📞 <b>Phone:</b> +251-11-123-4567<br>🕐 <b>Hours:</b> 24/7 support available<br>📍 <b>Office:</b> Bole International Airport, Addis Ababa<br><br>You can also visit our <a href="about.html" style="color:var(--primary);font-weight:600;">About</a> page for more information.', quickReplies: ['Book a flight', 'Flight status', 'Baggage info'] };
+      }
+
+      // Seat selection
+      if (/seat|window|aisle|middle|seat.*select|choose.*seat|prefer/.test(q)) {
+        return { answer: '💺 <b>Seat Selection</b><br><br>During the booking process (Step 4), you can:<br>• View an interactive seat map<br>• Choose between Economy, Premium, Business, or First Class<br>• Select your preferred seat (window, aisle, or middle)<br>• Seats marked in gray are already booked<br><br>Emergency exit seats have extra legroom! 🦵', quickReplies: ['Travel classes', 'Book a flight', 'Baggage info'] };
+      }
+
+      // Classes
+      if (/class|economy|business|first.*class|premium|upgrade/.test(q)) {
+        return { answer: '🎖️ <b>Travel Classes</b><br><br>✈️ <b>Economy</b> — Affordable comfort (1x price)<br>💎 <b>Premium Economy</b> — Extra legroom &amp; perks (1.6x)<br>👔 <b>Business</b> — Flat-bed seats &amp; lounge access (2.8x)<br>👑 <b>First Class</b> — Ultimate luxury experience (4.5x)<br><br>Upgrade options are available during booking!', quickReplies: ['Book a flight', 'Seat selection', 'Baggage info'] };
+      }
+
+      // Prohibited items
+      if (/prohibit|banned|not.*allow|restricted|dangerous|weapon|liquid/.test(q)) {
+        return { answer: '⚠️ <b>Prohibited Items</b><br><br>The following are <b>NOT allowed</b> on board:<br>• Explosives, firearms, sharp objects<br>• Liquids over 100ml (carry-on)<br>• Flammable substances<br>• Lithium batteries (loose, in checked bags)<br><br><b>Liquids Rule:</b> Containers must be ≤100ml, placed in a transparent resealable bag (max 1L).', quickReplies: ['Baggage info', 'Check-in', 'Contact support'] };
+      }
+
+      // Extra baggage fees
+      if (/extra.*bag.*fee|overweight.*fee|additional.*bag|excess|how.*much.*bag/.test(q)) {
+        return { answer: '💰 <b>Extra Baggage Fees</b><br><br>• Extra bag (up to 23 kg): <b>$50</b><br>• Overweight (23-32 kg): <b>$30</b> surcharge<br>• Sports equipment: <b>$40-$80</b><br>• Musical instruments: <b>$60</b><br><br>Visit our <a href="baggage.html" style="color:var(--primary);font-weight:600;">Baggage Calculator</a> for exact pricing based on your route and class.', quickReplies: ['Baggage info', 'Book a flight', 'Contact support'] };
+      }
+
+      // Flight map
+      if (/flight.*map|track.*live|live.*map|map/.test(q)) {
+        return { answer: '🗺️ <b>Flight Map</b><br><br>Track flights in real-time on our interactive <a href="flight-map.php" style="color:var(--primary);font-weight:600;">Flight Map</a>!<br><br>See live positions of all Ineit Airlines flights across the globe. 🌍', quickReplies: ['Flight status', 'Book a flight', 'Contact support'] };
+      }
+
+      // Hotel recommendations
+      if (/hotel|accommodation|stay|where.*stay|recommend.*hotel/.test(q)) {
+        return { answer: '🏨 <b>Hotel Recommendations</b><br><br>Check out our <a href="reccomendation.html" style="color:var(--primary);font-weight:600;">Hotel Recommendation</a> page for curated hotel options near your destination airport.<br><br>We partner with top-rated hotels to offer exclusive deals for our passengers! 🌟', quickReplies: ['Book a flight', 'Baggage info', 'Contact support'] };
+      }
+
+      // Thanks
+      if (/thank|thanks|thx|appreciate|great|awesome|perfect/.test(q)) {
+        return { answer: '😊 You\'re welcome! Is there anything else I can help you with?', quickReplies: ['Book a flight', 'Flight status', 'Baggage info', 'No, that\'s all'] };
+      }
+
+      // Goodbye
+      if (/bye|goodbye|see.*you|no.*that.*all|nothing.*else/.test(q)) {
+        return { answer: '👋 Thank you for choosing <b>Ineit Airlines</b>! Have a wonderful journey. Safe travels! ✈️🌟' };
+      }
+
+      // Fayida ID
+      if (/fayida|national.*id|id.*card|identification/.test(q)) {
+        return { answer: '🪪 <b>Fayida ID</b><br><br>A Fayida Number is Ethiopia\'s national digital ID. It is <b>required</b> for all domestic passengers during booking.<br><br>International travelers can use their passport number instead.<br><br>Enter your Fayida Number in Step 3 (Passenger Details) of the booking process.', quickReplies: ['Book a flight', 'Check-in', 'Contact support'] };
+      }
+
+      // Safety
+      if (/safe|safety|covid|health|mask|sanitiz/.test(q)) {
+        return { answer: '🛡️ <b>Safety &amp; Health</b><br><br>Your safety is our top priority:<br>• Aircraft deep-cleaned between flights<br>• HEPA air filtration on all aircraft<br>• Enhanced sanitization protocols<br>• Contactless check-in available<br><br>Travel with confidence on Ineit Airlines! 💙', quickReplies: ['Check-in', 'Book a flight', 'Contact support'] };
+      }
+
+      // Default fallback
+      return { answer: '🤔 I\'m not sure I understand that question. Could you try rephrasing it?<br><br>Here are some topics I can help with:', quickReplies: ['Book a flight', 'Flight status', 'Baggage info', 'Payment methods', 'Check-in', 'Contact support'] };
+    }
+  </script>
+</body>
+</html>

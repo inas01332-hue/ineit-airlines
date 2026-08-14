@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ineit Airlines | Hotel Recommendations</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <style>
+    /* Premium Hotel Recommendation Styles */
+    :root {
+      --primary: #0056b3;
+      --primary-light: #4ea8de;
+      --dark: #003d80;
+      --text: #1a2a4a;
+      --gray: #e2e8f0;
+      --gold: #007bff;
+      --blue: #007bff;
+    }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f8fafc;
+    }
+
+    .hotel-hero {
+      position: relative;
+      background: url('hotel1.png') center/cover no-repeat;
+      padding: 120px 20px 100px;
+      text-align: center;
+      color: white;
+    }
+
+    .hotel-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(7,21,51,0.9) 0%, rgba(12,39,89,0.65) 100%);
+    }
+
+    .hotel-hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .hotel-hero-content h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      margin-bottom: 15px;
+      letter-spacing: -1px;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .hotel-hero-content p {
+      font-size: 1.2rem;
+      font-weight: 300;
+      margin-bottom: 40px;
+      opacity: 0.9;
+    }
+
+    .glass-search-box {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    }
+
+    .search-input-group {
+      position: relative;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .search-input-group label {
+      display: block;
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .search-input-group i {
+      position: absolute;
+      left: 18px;
+      bottom: 15px;
+      color: var(--primary);
+      font-size: 1.2rem;
+    }
+
+    .search-input-group input,
+    .search-input-group select {
+      width: 100%;
+      padding: 15px 15px 15px 50px;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: 'Poppins', sans-serif;
+      color: var(--dark);
+      background: rgba(255, 255, 255, 0.95);
+      transition: all 0.3s ease;
+    }
+
+    .search-input-group input:focus,
+    .search-input-group select:focus {
+      outline: none;
+      border-color: #fff;
+      box-shadow: 0 0 0 4px rgba(255,255,255,0.3);
+      background: #fff;
+    }
+
+    .date-row {
+      display: flex;
+      gap: 20px;
+    }
+    
+    .date-row .search-input-group { flex: 1; }
+
+    .search-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 20px rgba(0, 82, 204, 0.3);
+      margin-top: 10px;
+    }
+
+    .search-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px rgba(0, 82, 204, 0.5);
+    }
+
+    /* Destinations */
+    .destinations-wrapper {
+      padding: 60px 20px;
+      background: white;
+      text-align: center;
+    }
+    
+    .destinations-wrapper h3 {
+      font-size: 2rem;
+      color: var(--dark);
+      margin-bottom: 30px;
+    }
+    
+    .destinations-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    
+    .destination-chip {
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 12px 25px;
+      border-radius: 50px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid transparent;
+    }
+    
+    .destination-chip i {
+      color: var(--primary);
+    }
+    
+    .destination-chip:hover {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0,82,204,0.3);
+    }
+    
+    .destination-chip:hover i { color: white; }
+
+    /* Results */
+    .hotels-section { padding: 40px 20px 80px; max-width: 1200px; margin: 0 auto; }
+    
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .results-header h2 { font-size: 2rem; color: var(--dark); }
+    
+    .filter-options select {
+      padding: 12px 20px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 500;
+      color: var(--dark);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .hotel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 35px; }
+
+    .hotel-card {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 1px solid rgba(0,0,0,0.02);
+      position: relative;
+    }
+
+    .hotel-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0, 82, 204, 0.15);
+    }
+
+    .hotel-card img { width: 100%; height: 240px; object-fit: cover; transition: transform 0.5s ease; }
+    .hotel-card:hover img { transform: scale(1.05); }
+
+    .img-container { position: relative; overflow: hidden; }
+
+    .hotel-badge {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      z-index: 2;
+    }
+
+    .hotel-info { padding: 25px; position: relative; z-index: 2; background: white; }
+
+    .hotel-info h3 { margin: 0 0 10px; color: var(--dark); font-size: 1.4rem; font-weight: 700; }
+
+    .hotel-location { color: var(--gray); font-size: 0.9rem; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+
+    .hotel-rating { margin-bottom: 15px; }
+    .hotel-rating i { color: var(--gold); font-size: 1.1rem; }
+
+    .hotel-description { color: var(--text); font-size: 0.95rem; line-height: 1.6; margin-bottom: 20px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .hotel-amenities { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .amenity-tag { background: #f1f5f9; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 5px; }
+    .amenity-tag i { color: var(--primary); }
+
+    .hotel-price-section { display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #e2e8f0; padding-top: 20px; }
+
+    .price-block { display: flex; flex-direction: column; }
+    .hotel-price { font-size: 1.8rem; font-weight: 800; color: var(--dark); line-height: 1; }
+    .hotel-per-night { color: var(--gray); font-size: 0.85rem; margin-top: 4px; }
+
+    .btn-book { background: var(--dark); color: white; padding: 12px 24px; border-radius: 10px; font-weight: 600; text-decoration: none; transition: all 0.3s ease; border: none; cursor: pointer; }
+    .btn-book:hover { background: var(--primary); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,82,204,0.3); }
+
+    /* Features */
+    .features-section { background: #f1f5f9; padding: 80px 20px; text-align: center; }
+    .features-section h3 { font-size: 2.2rem; color: var(--dark); margin-bottom: 50px; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; }
+    .feature-card { background: white; padding: 40px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: all 0.3s ease; border-bottom: 4px solid transparent; }
+    .feature-card:hover { transform: translateY(-5px); border-bottom-color: var(--primary); }
+    .feature-icon { width: 80px; height: 80px; background: #eff6ff; color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 20px; }
+    .feature-card h4 { font-size: 1.3rem; margin-bottom: 15px; color: var(--dark); }
+    .feature-card p { color: var(--text); line-height: 1.6; }
+
+    .loading-spinner, .no-results { text-align: center; padding: 60px 20px; }
+    .no-results i { font-size: 4rem; color: var(--gray); margin-bottom: 20px; }
+    .spinner { width: 50px; height: 50px; border: 4px solid #e2e8f0; border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    /* Dark Mode */
+    body.dark-mode { background: #030712; }
+    body.dark-mode .destinations-wrapper { background: #111827; }
+    body.dark-mode .destinations-wrapper h3, body.dark-mode .results-header h2, body.dark-mode .features-section h3 { color: #f8fafc; }
+    body.dark-mode .destination-chip { background: #1f2937; color: #e2e8f0; border-color: #374151; }
+    body.dark-mode .destination-chip:hover { background: var(--primary); color: white; }
+    body.dark-mode .hotel-card, body.dark-mode .feature-card { background: #111827; border: 1px solid #374151; }
+    body.dark-mode .hotel-info { background: #111827; }
+    body.dark-mode .hotel-info h3, body.dark-mode .hotel-price, body.dark-mode .feature-card h4, body.dark-mode .no-results h3 { color: #f8fafc; }
+    body.dark-mode .amenity-tag { background: #1f2937; color: #cbd5e1; }
+    body.dark-mode .hotel-price-section, body.dark-mode .results-header { border-color: #374151; }
+    body.dark-mode .features-section { background: #0f172a; }
+    body.dark-mode .feature-icon { background: #1e3a8a; }
+    body.dark-mode .filter-options select { background: #1f2937; color: #f8fafc; border-color: #374151; }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===== NAVIGATION BAR ===== -->
+  <nav class="navbar">
+    <div class="logo">
+      <svg style="width:60px;height:60px;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.15));" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M15 75 Q45 85 85 40 Q55 40 15 75" fill="#ffffff"/> <!-- Gold swoosh -->
+        <path d="M10 70 Q40 80 80 35 Q50 35 10 70" fill="#e8f0fe" opacity="0.6"/> <!-- Caramel swoosh -->
+        <path d="M25 55 L90 25 L65 60 L55 50 Z" fill="#e8f0fe"/> <!-- plane -->
+        <path d="M60 12 L63 20 L71 20 L65 25 L67 33 L60 28 L53 33 L55 25 L49 20 L57 20 Z" fill="#ffffff"/> <!-- star -->
+      </svg>
+      <div style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1;">
+        <span style="font-size: 28px; font-weight: 800; color: #ffffff; letter-spacing: 2px;"><span class="notranslate">INEIT</span></span>
+        <span style="font-size: 11px; font-weight: 400; color: #e8f0fe; letter-spacing: 4px; margin-top: 2px;">AIRLINES</span>
+      </div>
+    </div>
+                <ul class="nav-links">
+      <li><a href="index.php">Home</a></li>
+      <li><a href="explore.php">Explore</a></li>
+      <li><a href="reservation.html">Reservation</a></li>
+      <li class="dropdown">
+        <a href="#" class="active">Services &#9662;</a>
+        <div class="dropdown-content">
+          <a href="status.php">Flight Status</a>
+          <a href="baggage.html">Baggage</a>
+          <a href="flight-map.php">Flight Map</a>
+          <a href="reccomendation.html">Hotel Recommendation</a>
+        </div>
+      </li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="passenger_login.php" class="admin-button active" style="margin-right: 5px;">Passenger Login</a></li>
+      <li><a href="admin_login.php" class="admin-button">Admin Login</a></li>
+    </ul>
+  </nav>
+
+  <!-- ===== HOTEL SEARCH SECTION ===== -->
+  <section class="hotel-hero">
+    <div class="hotel-hero-content">
+      <h1>Find Your Perfect Stay</h1>
+      <p>Discover handpicked hotels at exclusive rates for Ineit Airlines passengers.</p>
+
+      <div class="glass-search-box">
+        <div class="search-input-group">
+          <label>Destination</label>
+          <i class="fas fa-map-marker-alt"></i>
+          <input type="text" id="destination" placeholder="Where are you going? (e.g. Dubai, London)" value="New York">
+        </div>
+
+        <div class="date-row">
+          <div class="search-input-group">
+            <label>Check-In</label>
+            <i class="fas fa-calendar"></i>
+            <input type="date" id="check-in">
+          </div>
+          <div class="search-input-group">
+            <label>Check-Out</label>
+            <i class="fas fa-calendar-check"></i>
+            <input type="date" id="check-out">
+          </div>
+        </div>
+
+        <div class="search-input-group">
+          <label>Guests & Rooms</label>
+          <i class="fas fa-user-friends"></i>
+          <select id="guests">
+            <option value="1">1 Guest, 1 Room</option>
+            <option value="2" selected>2 Guests, 1 Room</option>
+            <option value="3">3 Guests, 1 Room</option>
+            <option value="4">4 Guests, 2 Rooms</option>
+            <option value="5">5 Guests, 2 Rooms</option>
+            <option value="6">6+ Guests, 3+ Rooms</option>
+          </select>
+        </div>
+
+        <button class="search-btn" onclick="searchHotels()">
+          <i class="fas fa-search"></i> Search Hotels
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== POPULAR DESTINATIONS ===== -->
+  <div class="destinations-wrapper">
+    <h3>Popular Destinations</h3>
+    <div class="destinations-grid">
+      <div class="destination-chip" onclick="quickSearch('New York')"><i class="fas fa-map-pin"></i> New York</div>
+      <div class="destination-chip" onclick="quickSearch('Paris')"><i class="fas fa-heart"></i> Paris</div>
+      <div class="destination-chip" onclick="quickSearch('Tokyo')"><i class="fas fa-torii-gate"></i> Tokyo</div>
+      <div class="destination-chip" onclick="quickSearch('London')"><i class="fas fa-landmark"></i> London</div>
+      <div class="destination-chip" onclick="quickSearch('Dubai')"><i class="fas fa-city"></i> Dubai</div>
+      <div class="destination-chip" onclick="quickSearch('Sydney')"><i class="fas fa-water"></i> Sydney</div>
+      <div class="destination-chip" onclick="quickSearch('Rome')"><i class="fas fa-monument"></i> Rome</div>
+    </div>
+  </div>
+
+  <!-- ===== WHY BOOK WITH US ===== -->
+  <section class="features-section">
+    <h3>Why Book Hotels With Us?</h3>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-tags"></i></div>
+        <h4>Exclusive Discounts</h4>
+        <p>Get access to special rates and combo deals when you book your flight and hotel together.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-star"></i></div>
+        <h4>Handpicked Stays</h4>
+        <p>Every hotel is carefully vetted for quality, location, and guest satisfaction.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-headset"></i></div>
+        <h4>24/7 Support</h4>
+        <p>Our dedicated travel experts are always available to assist you during your entire trip.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LOADING INDICATOR ===== -->
+  <div id="loading" class="loading-spinner">
+    <div class="spinner"></div>
+    <p>Finding the best luxury stays...</p>
+  </div>
+
+  <!-- ===== HOTEL RESULTS SECTION ===== -->
+  <section class="hotels-section" id="hotels-section" style="display: none;">
+    <div class="results-header">
+      <h2 id="result-title"></h2>
+      <div class="filter-options">
+        <select id="sort-by" onchange="sortHotels()">
+          <option value="recommended">Sort by: Recommended</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="rating">Rating: Highest First</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="hotel-grid" id="hotel-grid">
+      <!-- Hotels will be dynamically inserted here -->
+    </div>
+  </section>
+
+  <!-- ===== NO RESULTS MESSAGE ===== -->
+  <section id="no-results" class="no-results" style="display: none;">
+    <i class="fas fa-search-minus"></i>
+    <h3 style="color:var(--dark); font-size:1.8rem; margin-bottom:10px;">No hotels found</h3>
+    <p style="color:var(--gray); font-size:1.1rem;">We couldn't find any hotels in this destination. Try searching for Dubai, London, or New York.</p>
+  </section>
+
+  <div class="footer">
+    &copy; 2026 <span class="notranslate">Ineit Airlines</span>. All Rights Reserved.
+  </div>
+
+  <!-- Google Translate -->
+        <!-- Custom Language Selector -->
+  <div style="position:fixed; bottom:20px; right:20px; z-index:9999; background:white; padding:10px; border-radius:10px; box-shadow:0 5px 15px rgba(0,0,0,0.2); display:flex; align-items:center; gap:8px;">
+    <i class="fas fa-globe" style="color:#0056b3; font-size:1.2rem;"></i>
+    <select id="custom-lang-selector" onchange="changeLanguage(this.value)" style="border:1px solid #a8b8d8; border-radius:8px; padding:5px 10px; font-family:'Poppins', sans-serif; color:#003d80; outline:none; cursor:pointer;">
+      <option value="en">English</option>
+      <option value="am">Amharic</option>
+      <option value="ar">Arabic</option>
+      <option value="zh-CN">Chinese (Simplified)</option>
+      <option value="fr">French</option>
+      <option value="de">German</option>
+      <option value="it">Italian</option>
+      <option value="ja">Japanese</option>
+      <option value="ko">Korean</option>
+      <option value="pt">Portuguese</option>
+      <option value="ru">Russian</option>
+      <option value="es">Spanish</option>
+      <option value="sw">Swahili</option>
+      <option value="tr">Turkish</option>
+    </select>
+  </div>
+  <div id="google_translate_element" style="display:none;"></div>
+
+  <script>
+    // Hotel database
+    const hotelDatabase = {
+      "new york": [
+        {
+          name: "The Plaza Hotel",
+          description: "Iconic luxury hotel overlooking Central Park with elegant rooms and world-class service.",
+          image: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 5,
+          price: 450,
+          amenities: ["Spa", "Restaurant", "Fitness Center", "Free WiFi", "Concierge"],
+          location: "Fifth Avenue, Manhattan",
+          distance: "0.5 miles from city center"
+        },
+        {
+          name: "The Ritz-Carlton New York",
+          description: "Sophisticated hotel with skyline views, a posh spa, and fine dining options.",
+          image: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 5,
+          price: 595,
+          amenities: ["Indoor Pool", "Spa", "Michelin-starred Restaurant", "Butler Service"],
+          location: "Central Park South",
+          distance: "0.3 miles from city center"
+        },
+        {
+          name: "The Standard, High Line",
+          description: "Trendy hotel overlooking the High Line park with a vibrant rooftop bar.",
+          image: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 4,
+          price: 299,
+          amenities: ["Rooftop Bar", "Nightclub", "Fitness Center", "Restaurant"],
+          location: "Meatpacking District",
+          distance: "1.2 miles from city center"
+        },
+        {
+          name: "The Greenwich Hotel",
+          description: "Intimate, boutique hotel with a tranquil atmosphere and a Moroccan-inspired spa.",
+          image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 4,
+          price: 395,
+          amenities: ["Spa", "Restaurant", "Library", "Courtyard"],
+          location: "Tribeca",
+          distance: "1.5 miles from city center"
+        },
+        {
+          name: "The Jane Hotel",
+          description: "Historic boutique hotel with cozy cabins and a popular ballroom.",
+          image: "https://images.unsplash.com/photo-1444201983204-c43cbd584d93?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 3,
+          price: 129,
+          amenities: ["Bar", "Restaurant", "Free WiFi", "Pet Friendly"],
+          location: "West Village",
+          distance: "1.8 miles from city center"
+        },
+        {
+          name: "The Peninsula New York",
+          description: "Luxury hotel with a rooftop bar and a world-class spa in a Beaux-Arts building.",
+          image: "https://images.unsplash.com/photo-1551632436-cbf8dd35adfa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 5,
+          price: 525,
+          amenities: ["Rooftop Bar", "Spa", "Pool", "Michelin-starred Restaurant"],
+          location: "Fifth Avenue",
+          distance: "0.4 miles from city center"
+        }
+      ],
+
+      "paris": [
+        {
+          name: "Le Meurice",
+          description: "Palatial hotel with stunning views of the Tuileries Garden and artistic heritage.",
+          image: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 5,
+          price: 850,
+          amenities: ["Michelin-starred Restaurant", "Spa", "Concierge", "Butler Service"],
+          location: "1st Arrondissement",
+          distance: "0.2 miles from city center"
+        },
+        {
+          name: "Htel Plaza Athne",
+          description: "Iconic luxury hotel with flower-bedecked balconies and a Dior spa.",
+          image: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 5,
+          price: 780,
+          amenities: ["Dior Spa", "Alain Ducasse Restaurant", "Rooftop Terrace"],
+          location: "Avenue Montaigne",
+          distance: "0.5 miles from city center"
+        },
+        {
+          name: "The Ritz Paris",
+          description: "Legendary palace hotel with sumptuous rooms and the famous Bar Hemingway.",
+          image: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 5,
+          price: 950,
+          amenities: ["Chanel Spa", "Michelin-starred Restaurant", "Pool", "Garden"],
+          location: "Place Vendme",
+          distance: "0.1 miles from city center"
+        },
+        {
+          name: "Htel des Grands Hommes",
+          description: "Charming hotel overlooking the Panthon in the Latin Quarter.",
+          image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 4,
+          price: 210,
+          amenities: ["Breakfast", "Free WiFi", "Room Service"],
+          location: "Latin Quarter",
+          distance: "1.0 miles from city center"
+        },
+        {
+          name: "Le Pigalle",
+          description: "Trendy boutique hotel with a bohemian vibe in the heart of Pigalle.",
+          image: "https://images.unsplash.com/photo-1444201983204-c43cbd584d93?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 4,
+          price: 165,
+          amenities: ["Bar", "Restaurant", "Terrace", "Vinyl Records"],
+          location: "Pigalle",
+          distance: "1.5 miles from city center"
+        }
+      ],
+
+      "tokyo": [
+        {
+          name: "Aman Tokyo",
+          description: "Tranquil urban resort with spacious rooms and a 30th-floor spa overlooking the city.",
+          image: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 5,
+          price: 650,
+          amenities: ["Spa", "Indoor Pool", "Japanese Restaurant", "Tea Lounge"],
+          location: "Otemachi",
+          distance: "0.3 miles from city center"
+        },
+        {
+          name: "Park Hyatt Tokyo",
+          description: "Luxury hotel made famous by 'Lost in Translation' with incredible city views.",
+          image: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 5,
+          price: 550,
+          amenities: ["Pool", "Spa", "Jazz Club", "Restaurant"],
+          location: "Shinjuku",
+          distance: "0.8 miles from city center"
+        },
+        {
+          name: "Hotel Gajoen Tokyo",
+          description: "Art-filled hotel with luxurious rooms and traditional Japanese gardens.",
+          image: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 4,
+          price: 280,
+          amenities: ["Japanese Garden", "Onsen", "Multiple Restaurants", "Art Gallery"],
+          location: "Meguro",
+          distance: "2.0 miles from city center"
+        }
+      ],
+
+      "london": [
+        {
+          name: "The Savoy",
+          description: "Iconic hotel on the Strand with Art Deco decor and stunning river views.",
+          image: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 5,
+          price: 520,
+          amenities: ["Spa", "Multiple Restaurants", "Afternoon Tea", "River View"],
+          location: "The Strand",
+          distance: "0.1 miles from city center"
+        },
+        {
+          name: "The Ritz London",
+          description: "Legendary hotel in Piccadilly with opulent rooms and famous afternoon tea.",
+          image: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 5,
+          price: 580,
+          amenities: ["Michelin-starred Restaurant", "Afternoon Tea", "Spa"],
+          location: "Piccadilly",
+          distance: "0.3 miles from city center"
+        }
+      ],
+
+      "dubai": [
+        {
+          name: "Burj Al Arab Jumeirah",
+          description: "Iconic sail-shaped hotel with luxurious suites and private beach.",
+          image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 5,
+          price: 1200,
+          amenities: ["Private Beach", "Butler Service", "Multiple Pools", "Michelin-starred"],
+          location: "Jumeirah Beach",
+          distance: "1.0 miles from city center"
+        },
+        {
+          name: "Atlantis The Palm",
+          description: "Resort on the Palm Jumeirah with underwater suites and waterpark.",
+          image: "https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 5,
+          price: 450,
+          amenities: ["Aquaventure Park", "Dolphin Bay", "Multiple Pools", "Spa"],
+          location: "Palm Jumeirah",
+          distance: "3.0 miles from city center"
+        }
+      ],
+
+      "sydney": [
+        {
+          name: "Park Hyatt Sydney",
+          description: "Luxury hotel with direct views of the Sydney Opera House.",
+          image: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+          rating: 5,
+          price: 650,
+          amenities: ["Spa", "Pool", "Opera House Views", "Restaurant"],
+          location: "The Rocks",
+          distance: "0.2 miles from city center"
+        }
+      ]
+    };
+
+    // Default hotels for any destination
+    const defaultHotels = [
+      {
+        name: "Grand City Hotel",
+        description: "Luxurious hotel in the heart of the city with modern amenities and excellent service.",
+        image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+        rating: 4,
+        price: 150,
+        amenities: ["Free WiFi", "Restaurant", "Pool", "Gym"],
+        location: "City Center",
+        distance: "0.5 miles from city center"
+      },
+      {
+        name: "Business Suites Hotel",
+        description: "Perfect for business travelers with conference facilities and executive lounge.",
+        image: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+        rating: 4,
+        price: 130,
+        amenities: ["Free WiFi", "Business Center", "Meeting Rooms", "Restaurant"],
+        location: "Business District",
+        distance: "0.8 miles from city center"
+      },
+      {
+        name: "Cozy Inn & Suites",
+        description: "Budget-friendly accommodation with comfortable rooms and friendly staff.",
+        image: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+        rating: 3,
+        price: 75,
+        amenities: ["Free WiFi", "Breakfast Included", "Parking"],
+        location: "Suburban Area",
+        distance: "2.0 miles from city center"
+      },
+      {
+        name: "Luxury Resort & Spa",
+        description: "Five-star resort with full-service spa, fine dining, and premium amenities.",
+        image: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+        rating: 5,
+        price: 280,
+        amenities: ["Spa", "Pool", "Fine Dining", "Concierge", "Beach Access"],
+        location: "Coastal Area",
+        distance: "3.5 miles from city center"
+      },
+      {
+        name: "Boutique Hotel Central",
+        description: "Charming boutique hotel with unique room designs and personalized service.",
+        image: "https://images.unsplash.com/photo-1444201983204-c43cbd584d93?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+        rating: 4,
+        price: 140,
+        amenities: ["Free WiFi", "Restaurant", "Bar", "Room Service"],
+        location: "Arts District",
+        distance: "1.2 miles from city center"
+      },
+      {
+        name: "Airport Transit Hotel",
+        description: "Convenient location near the airport with shuttle service and 24/7 reception.",
+        image: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+        rating: 3,
+        price: 90,
+        amenities: ["Free WiFi", "Airport Shuttle", "Restaurant", "Parking"],
+        location: "Airport Area",
+        distance: "5.0 miles from city center"
+      }
+    ];
+
+    let currentHotels = [];
+    let currentNights = 1;
+
+    // Set default dates
+    document.addEventListener('DOMContentLoaded', function () {
+      const today = new Date();
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const nextWeek = new Date(today);
+      nextWeek.setDate(nextWeek.getDate() + 7);
+
+      const formatDate = (date) => {
+        return date.toISOString().split('T')[0];
+      };
+
+      document.getElementById('check-in').value = formatDate(today);
+      document.getElementById('check-out').value = formatDate(nextWeek);
+
+      // Load default hotels for New York
+      setTimeout(() => {
+        searchHotels();
+      }, 500);
+    });
+
+    // Quick search from popular destinations
+    function quickSearch(destination) {
+      document.getElementById('destination').value = destination;
+      searchHotels();
+    }
+
+    // Main search function
+    function searchHotels() {
+      const destination = document.getElementById('destination').value.trim().toLowerCase();
+      const checkIn = document.getElementById('check-in').value;
+      const checkOut = document.getElementById('check-out').value;
+      const guests = document.getElementById('guests').value;
+
+      if (!destination) {
+        alert('Please enter a destination city');
+        return;
+      }
+
+      if (!checkIn || !checkOut) {
+        alert('Please select check-in and check-out dates');
+        return;
+      }
+
+      if (new Date(checkOut) <= new Date(checkIn)) {
+        alert('Check-out date must be after check-in date');
+        return;
+      }
+
+      // Calculate number of nights
+      const nights = Math.ceil((new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24));
+      currentNights = nights;
+
+      // Show loading
+      document.getElementById('loading').style.display = 'flex';
+      document.getElementById('hotels-section').style.display = 'none';
+      document.getElementById('no-results').style.display = 'none';
+
+      // Simulate API delay
+      setTimeout(() => {
+        // Find hotels for destination
+        let hotels = [];
+        let found = false;
+
+        for (let city in hotelDatabase) {
+          if (destination.includes(city) || city.includes(destination)) {
+            hotels = hotelDatabase[city];
+            found = true;
+            break;
+          }
+        }
+
+        if (!found) {
+          // Generate hotels for this destination
+          hotels = generateHotelsForDestination(destination);
+        }
+
+        // Hide loading
+        document.getElementById('loading').style.display = 'none';
+
+        // Display results
+        if (hotels && hotels.length > 0) {
+          displayHotels(hotels, destination, checkIn, checkOut, guests, nights);
+        } else {
+          document.getElementById('no-results').style.display = 'block';
+        }
+      }, 1500);
+    }
+
+    // Generate hotels for any destination
+    function generateHotelsForDestination(destination) {
+      const destDisplay = destination.split(' ').map(word =>
+        word.charAt(0).toUpperCase() + word.slice(1)
+      ).join(' ');
+
+      return defaultHotels.map((hotel, index) => {
+        const newHotel = { ...hotel };
+        if (index === 0) {
+          newHotel.name = `${destDisplay} Grand Hotel`;
+        } else if (index === 1) {
+          newHotel.name = `${destDisplay} Business Tower`;
+        } else if (index === 2) {
+          newHotel.name = `${destDisplay} Comfort Inn`;
+        } else {
+          newHotel.name = hotel.name.replace(/[A-Za-z\s]+/, destDisplay);
+        }
+        newHotel.description = `Beautiful hotel in ${destDisplay}. ${hotel.description}`;
+        newHotel.location = `${destDisplay} City Center`;
+        return newHotel;
+      });
+    }
+
+    // Display hotels
+    function displayHotels(hotels, destination, checkIn, checkOut, guests, nights) {
+      const hotelGrid = document.getElementById('hotel-grid');
+      const resultTitle = document.getElementById('result-title');
+      const hotelsSection = document.getElementById('hotels-section');
+
+      // Format dates
+      const checkInDate = new Date(checkIn).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const checkOutDate = new Date(checkOut).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+      // Determine rooms based on guests selection
+      let rooms = 1;
+      if (guests == 4 || guests == 5) rooms = 2;
+      if (guests >= 6) rooms = 3;
+
+      // Update title
+      const destDisplay = destination.split(' ').map(word =>
+        word.charAt(0).toUpperCase() + word.slice(1)
+      ).join(' ');
+
+      resultTitle.innerHTML = `${hotels.length} Hotels Found in ${destDisplay} <span style="font-size: 16px; font-weight: normal; margin-left: 10px; color: #666;">${checkInDate} - ${checkOutDate} (${nights} nights, ${rooms} rooms)</span>`;
+
+      // Clear previous
+      hotelGrid.innerHTML = '';
+
+      // Store for sorting
+      currentHotels = hotels;
+
+      // Create hotel cards
+      hotels.forEach(hotel => {
+        const totalPrice = hotel.price * nights * rooms;
+        const stars = ''.repeat(hotel.rating) + ''.repeat(5 - hotel.rating);
+
+        const hotelCard = document.createElement('div');
+        hotelCard.className = 'hotel-card';
+        hotelCard.innerHTML = `
+          <div class="img-container">
+            <img src="${hotel.image}" alt="${hotel.name}" onerror="this.src='https://via.placeholder.com/400x300?text=Hotel+Image'">
+            <div class="hotel-badge"><i class="fas fa-location-arrow"></i> ${hotel.distance}</div>
+          </div>
+          <div class="hotel-info">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+              <h3>${hotel.name}</h3>
+              <div class="hotel-rating-badge" style="background:#28a745;color:#fff;padding:4px 8px;border-radius:6px;font-weight:600;"><i class="fas fa-star" style="color:#fff;font-size:0.8rem;"></i> ${hotel.rating}</div>
+            </div>
+            <p class="hotel-location"><i class="fas fa-map-marker-alt"></i> ${hotel.location}</p>
+            <p class="hotel-description">${hotel.description}</p>
+            <div class="hotel-amenities">
+              ${hotel.amenities.slice(0, 4).map(amenity =>
+          `<span class="amenity-tag"><i class="fas fa-check-circle"></i> ${amenity}</span>`
+        ).join('')}
+            </div>
+            <div class="hotel-rating">${stars}</div>
+            <div class="hotel-price-section">
+              <div class="price-block">
+                <span class="hotel-price">$${hotel.price}</span> <span class="hotel-per-night">/ night</span>
+                <div class="hotel-total" style="font-size:0.8rem;color:#94a3b8;margin-top:4px;">Total: $${totalPrice} for ${nights} nights</div>
+              </div>
+              <button class="btn-book" onclick="bookHotel('${hotel.name.replace(/'/g, "\\'")}', ${hotel.price}, ${nights}, ${rooms})">Book Now</button>
+            </div>
+          </div>
+        `;
+
+        hotelGrid.appendChild(hotelCard);
+      });
+
+      hotelsSection.style.display = 'block';
+    }
+
+    // Sort hotels
+    function sortHotels() {
+      const sortBy = document.getElementById('sort-by').value;
+      let sortedHotels = [...currentHotels];
+
+      if (sortBy === 'price-low') {
+        sortedHotels.sort((a, b) => a.price - b.price);
+      } else if (sortBy === 'price-high') {
+        sortedHotels.sort((a, b) => b.price - a.price);
+      } else if (sortBy === 'rating') {
+        sortedHotels.sort((a, b) => b.rating - a.rating);
+      }
+
+      // Redisplay
+      const destination = document.getElementById('destination').value;
+      const checkIn = document.getElementById('check-in').value;
+      const checkOut = document.getElementById('check-out').value;
+      const guests = document.getElementById('guests').value;
+
+      displayHotels(sortedHotels, destination, checkIn, checkOut, guests, currentNights);
+    }
+
+    // Book hotel  opens a proper booking confirmation modal
+    function bookHotel(hotelName, price, nights, rooms) {
+      const destination = document.getElementById('destination').value;
+      const checkIn  = document.getElementById('check-in').value;
+      const checkOut = document.getElementById('check-out').value;
+      const total    = price * nights * rooms;
+
+      const modal = document.createElement('div');
+      modal.id = 'booking-modal';
+      modal.style.cssText = `position:fixed;inset:0;background:rgba(10,37,64,0.8);display:flex;align-items:center;justify-content:center;z-index:99999;backdrop-filter:blur(6px);`;
+      modal.innerHTML = `
+        <div style="background:#fff;border-radius:20px;padding:40px;max-width:500px;width:90%;box-shadow:0 30px 60px rgba(0,0,0,0.4);animation:slideIn .3s ease;">
+          <h2 style="color:#0a2540;margin-bottom:5px;">Confirm Hotel Booking</h2>
+          <p style="color:#999;margin-bottom:25px;">Please fill in your details to complete the reservation.</p>
+          <div style="background:#f8f9fa;border-radius:12px;padding:15px;margin-bottom:20px;">
+            <strong style="color:#0a2540;"> ${hotelName}</strong><br>
+            <span style="color:#666;font-size:.9rem;"> ${destination} &nbsp;|&nbsp;  ${checkIn}  ${checkOut}</span><br>
+            <span style="color:#666;font-size:.9rem;"> ${nights} nights &times; ${rooms} rooms at $${price}/night</span><br>
+            <span style="color:#28a745;font-size:1.2rem;font-weight:700;display:block;margin-top:10px;">Total: $${total}</span>
+          </div>
+          <input id="bk-name" type="text" placeholder="Full Name" style="width:100%;padding:12px;border:2px solid #e1e1e1;border-radius:10px;margin-bottom:12px;font-family:Poppins,sans-serif;font-size:1rem;">
+          <input id="bk-email" type="email" placeholder="Email Address" style="width:100%;padding:12px;border:2px solid #e1e1e1;border-radius:10px;margin-bottom:12px;font-family:Poppins,sans-serif;font-size:1rem;">
+          <input id="bk-phone" type="tel" placeholder="Phone Number" style="width:100%;padding:12px;border:2px solid #e1e1e1;border-radius:10px;margin-bottom:20px;font-family:Poppins,sans-serif;font-size:1rem;">
+          <div style="display:flex;gap:10px;">
+            <button onclick="document.body.removeChild(document.getElementById('booking-modal'))"
+              style="flex:1;padding:12px;background:#f0f0f0;border:none;border-radius:10px;cursor:pointer;font-size:1rem;font-family:Poppins,sans-serif;">Cancel</button>
+            <button onclick="confirmHotelBook('${hotelName.replace(/'/g, "\\'")}', ${total}, ${nights})"
+              style="flex:2;padding:12px;background:linear-gradient(135deg,#0052cc,#00a3ff);color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:1rem;font-weight:600;font-family:Poppins,sans-serif;"> Confirm Booking</button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+    }
+
+    function confirmHotelBook(name, total, nights) {
+      const guestName = document.getElementById('bk-name').value.trim();
+      const email     = document.getElementById('bk-email').value.trim();
+      if (!guestName || !email) { alert('Please fill in your name and email.'); return; }
+      
+      document.body.removeChild(document.getElementById('booking-modal'));
+
+      const ref = 'HB' + Math.random().toString(36).substring(2,8).toUpperCase();
+      const success = document.createElement('div');
+      success.style.cssText = `position:fixed;inset:0;background:rgba(10,37,64,0.8);display:flex;align-items:center;justify-content:center;z-index:99999;backdrop-filter:blur(6px)`;
+      success.innerHTML = `
+        <div style="background:#fff;border-radius:20px;padding:40px;max-width:480px;width:90%;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,0.4);">
+          <div style="font-size:4rem;margin-bottom:10px;"></div>
+          <h2 style="color:#28a745;">Booking Confirmed!</h2>
+          <p style="color:#666;margin:10px 0;">Thank you, <strong>${guestName}</strong>!</p>
+          <div style="background:#f0fff4;border:2px solid #28a745;border-radius:12px;padding:15px;margin:20px 0;">
+            <p style="font-size:1.4rem;font-weight:800;color:#0a2540;letter-spacing:2px;">${ref}</p>
+            <p style="color:#666;font-size:.9rem;">Booking Reference</p>
+          </div>
+          <p style="color:#555;">Hotel: <strong>${name}</strong></p>
+          <p style="color:#28a745;font-size:1.2rem;font-weight:700;">Total Paid: $${total}</p>
+          <button onclick="this.parentNode.parentNode.parentNode.removeChild(this.parentNode.parentNode)"
+            style="margin-top:20px;padding:12px 30px;background:#0a2540;color:#fff;border:none;border-radius:50px;cursor:pointer;font-family:Poppins,sans-serif;font-size:1rem;">Done</button>
+        </div>`;
+      document.body.appendChild(success);
+    }
+
+    // Google Translate
+    // Google Translate Integration
+function googleTranslateElementInit() {
+  new google.translate.TranslateElement({pageLanguage: 'en', includedLanguages: 'en,am,ar,zh-CN,fr,de,it,ja,ko,pt,ru,es,sw,tr'}, 'google_translate_element');
+}
+function changeLanguage(lang) {
+  var selectField = document.querySelector('.goog-te-combo');
+  if (selectField) {
+    selectField.value = lang;
+    selectField.dispatchEvent(new Event('change'));
+  } else {
+    setTimeout(function() { changeLanguage(lang); }, 500);
+  }
+}
+window.addEventListener('load', function() {
+  setTimeout(function() {
+    let match = document.cookie.match(/googtrans=\/en\/([a-zA-Z-]+)/);
+    let sel = document.getElementById('custom-lang-selector');
+    if (match && match[1] && sel) {
+      sel.value = match[1];
+    }
+  }, 500);
+});
+  </script>
+
+  <script type="text/javascript"
+    src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+<script src="theme.js"></script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

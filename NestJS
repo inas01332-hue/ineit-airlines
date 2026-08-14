@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>JavaScript Text Update</title>
+    </head>
+    <body>
+        <p id="message">Initial message here.</p>
+        <button id="changeBtn".Click Me!</button.
+        
